@@ -521,19 +521,23 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 
 .site-footer { background: var(--green-800); padding-block: clamp(1.5rem, 3.5vw, 2.75rem) 1.1rem; }
-.footer-main { display: grid; gap: 1.25rem; align-items: center; grid-template-columns: auto 1fr; }
+.footer-main {
+  display: grid; gap: 1.1rem; align-items: center; grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "logo social" "lema lema";
+}
+.footer-logo { grid-area: logo; }
 .footer-logo img { height: clamp(2.6rem, 2rem + 2vw, 3.6rem); width: auto; }
-.footer-social { display: grid; gap: .4rem; justify-self: end; text-align: right; }
+.footer-social { grid-area: social; display: grid; gap: .4rem; justify-self: end; text-align: right; }
 .footer-social a { font-family: var(--font-mono); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; }
 .footer-social a:hover { color: var(--lime); }
 .footer-lema {
-  grid-column: 1 / -1; font-family: var(--font-mono); font-size: clamp(.95rem, .8rem + .6vw, 1.3rem);
+  grid-area: lema; font-family: var(--font-mono); font-size: clamp(.95rem, .8rem + .6vw, 1.3rem);
   letter-spacing: .08em; color: var(--white); line-height: 1.4;
 }
 .footer-lema .script { font-family: var(--font-script); font-size: 2.3em; line-height: .5; margin-right: .05em; }
 @media (min-width: 860px) {
-  .footer-main { grid-template-columns: auto 1fr auto; gap: clamp(1rem, 4vw, 4rem); }
-  .footer-lema { grid-column: auto; text-align: center; }
+  .footer-main { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "logo lema social"; gap: clamp(1rem, 4vw, 4rem); }
+  .footer-lema { text-align: center; }
 }
 .footer-bottom {
   display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
