@@ -1,0 +1,4 @@
+# Originales pesados: se optimizan con tools/optimize_assets.py
+Recursos/
+*.zip
+.DS_Store
