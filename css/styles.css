@@ -673,3 +673,14 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 @media (prefers-reduced-motion: reduce) { .shade.is-shading { transition: none; } }
 .street .street-ph { position: relative; overflow: hidden; }
 .street .street-ph img { display: block; }
+
+/* Enlaces de Publicaciones (Index): mismo hover estilo Persona 5 */
+.pubs-links a { position: relative; isolation: isolate; padding: .1em .4em; margin-left: -.4em; }
+.pubs-links a::before {
+  content: ""; position: absolute; inset: -.05em 0; z-index: -1; pointer-events: none; background: var(--green-800);
+  clip-path: polygon(0 0, 0 0, 0 50%, 0 100%, 0 100%, 0 50%);
+  transition: clip-path .32s cubic-bezier(.7, 0, .2, 1);
+}
+.pubs-links a:hover::before, .pubs-links a:focus-visible::before { clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 0 50%); }
+.pubs-links a:hover, .pubs-links a:focus-visible { color: var(--lime); text-decoration-color: transparent; transform: rotate(-2deg) translateX(.5rem) scale(1.05); }
+@media (prefers-reduced-motion: reduce) { .pubs-links a::before { transition: none; } }

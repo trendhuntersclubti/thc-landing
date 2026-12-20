@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>try{if(sessionStorage.getItem("p5")){var h=document.documentElement;h.classList.add("p5-arrive");h.style.setProperty("--p5c",sessionStorage.getItem("p5c")||"#000")}}catch(e){}</script>
+  <script>try{var h=document.documentElement,f=sessionStorage.getItem("p5"),n=performance.getEntriesByType("navigation")[0];if(f||(n&&n.type==="back_forward")){h.classList.add("p5-arrive");h.style.setProperty("--p5c",f&&sessionStorage.getItem("p5c")||"#1c5a43")}}catch(e){}</script>
   <title>Área Investigación e Insights — Trend Hunters USIL</title>
   <meta name="description" content="Investigación y análisis de tendencias de la juventud limeña.">
   <meta name="theme-color" content="#0a0a0a">

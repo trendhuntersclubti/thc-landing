@@ -299,9 +299,9 @@
 
   // Llegada a una página de área: las barras cubren la pantalla y se retiran.
   if (document.documentElement.classList.contains("p5-arrive")) {
-    try { sessionStorage.removeItem("p5"); } catch (e) {}
     var arrive = makeWipe(true);
-    arrive.style.setProperty("--wipe-color", sessionStorage.getItem("p5c") || "#e5f000");
+    arrive.style.setProperty("--wipe-color", document.documentElement.style.getPropertyValue("--p5c") || "#1c5a43");
+    try { sessionStorage.removeItem("p5"); } catch (e) {}
     arrive.classList.add("is-leave");
     document.body.appendChild(arrive);
     document.documentElement.classList.add("p5-reveal");
@@ -310,25 +310,39 @@
   }
 
   window.addEventListener("pageshow", function (ev) {
-    if (ev.persisted) Array.prototype.forEach.call(document.querySelectorAll(".p5-wipe.is-full"), function (n) { n.remove(); });
+    if (!ev.persisted) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".p5-wipe.is-full"), function (n) { n.remove(); });
+    if (reduceMotion) return;
+    var back = makeWipe(true);
+    back.style.setProperty("--wipe-color", CLUB_GREEN);
+    back.classList.add("is-leave");
+    document.body.appendChild(back);
+    setTimeout(function () { back.remove(); }, 1300);
   });
 
-  // Salida hacia una página de área (botones "Ver más" y chips de áreas)
+  // Salida hacia otra página: barrido verde del club, o del color del área si el destino es un área
+  var CLUB_GREEN = "#1c5a43";
   document.addEventListener("click", function (e) {
-    var link = e.target.closest && e.target.closest('a[href*="areas/"], .area-chip');
+    var link = e.target.closest && e.target.closest("a[href]");
     if (!link || reduceMotion || e.defaultPrevented || e.button !== 0 ||
-        e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === "_blank") return;
-    var href = link.href;
-    if (!/areas\/[^/]+\.html/.test(href)) return;
+        e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === "_blank" || link.hasAttribute("download")) return;
+    var url;
+    try { url = new URL(link.href, location.href); } catch (er) { return; }
+    if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;   // mismo documento (anclas)
     e.preventDefault();
-    var color = link.style.getPropertyValue("--chip") ||
-      (getComputedStyle(document.getElementById("areas") || document.body).getPropertyValue("--area")) || "#e5f000";
+    var isArea = /\/areas\/[^/]+\.html$/.test(url.pathname);
+    var color = CLUB_GREEN;
+    if (isArea) {
+      color = (link.style.getPropertyValue("--chip") ||
+        getComputedStyle(document.getElementById("areas") || document.body).getPropertyValue("--area") || "").trim() || "#e5f000";
+    }
     var w = makeWipe(true);
-    w.style.setProperty("--wipe-color", color.trim() || "#e5f000");
+    w.style.setProperty("--wipe-color", color);
     w.classList.add("is-cover");
     document.body.appendChild(w);
-    try { sessionStorage.setItem("p5", "1"); sessionStorage.setItem("p5c", color.trim()); } catch (er) {}
-    setTimeout(function () { window.location.href = href; }, 640);
+    try { sessionStorage.setItem("p5", "1"); sessionStorage.setItem("p5c", color); } catch (er) {}
+    setTimeout(function () { window.location.href = link.href; }, 640);
   });
 
   /* ---------- Año del footer ---------- */
