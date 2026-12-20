@@ -60,7 +60,8 @@
 
 /* ---------- Reset ligero ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; font-size: clamp(16px, 1.05vw, 64px); }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; font-size: clamp(16px, 1.05vw, 19px);
+  background: #050505 url("../assets/img/hero-blur.webp") center / cover fixed no-repeat; }
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -71,6 +72,8 @@ body {
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
   overflow-x: hidden;
+  max-width: 112rem; margin-inline: auto; position: relative;
+  box-shadow: 0 0 4rem rgba(0,0,0,.6);
 }
 img, svg { max-width: 100%; display: block; }
 h1, h2, h3, p, ul, figure { margin: 0; }
@@ -304,7 +307,7 @@ section[id] { scroll-margin-top: var(--header-h); }
   margin-bottom: clamp(1rem, 2.5vw, 2rem);
 }
 .hl { display: block; margin-top: .18em; }
-.hl > span { background: var(--lime-soft); color: var(--green-800); padding: 0 .3em .16em; display: inline-block; box-decoration-break: clone; }
+.hl > span { background: var(--lime-soft); color: var(--green-800); padding: 0 .3em .16em; margin-left: -.3em; display: inline-block; box-decoration-break: clone; }
 .club-text { font-weight: 500; max-width: 46ch; margin-bottom: 1.4rem; }
 .club-figure { justify-self: center; width: min(100%, 26rem); }
 .club-figure img { width: 100%; height: auto; }
