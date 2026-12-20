@@ -153,6 +153,25 @@
 
   }
 
+  /* ---------- Filtros de proyectos ---------- */
+  var grid = document.getElementById("project-grid");
+  if (grid) {
+    var btns = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
+    var empty = document.getElementById("project-empty");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var f = b.getAttribute("data-filter"), shown = 0;
+        btns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        Array.prototype.forEach.call(grid.children, function (card) {
+          var ok = f === "todos" || card.getAttribute("data-cat") === f;
+          card.hidden = !ok;
+          if (ok) shown++;
+        });
+        empty.hidden = shown > 0;
+      });
+    });
+  }
+
   /* ---------- Año del footer ---------- */
   var y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
