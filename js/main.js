@@ -55,12 +55,12 @@
   /* ---------- Áreas + miniaturas (solo Index) ---------- */
   if (document.getElementById("area-panel")) {
     var AREAS = [
-      { id: "ti", num: "Área 02", name: "T.I.", color: "#4f83cc",
-        desc: "Construimos y cuidamos las herramientas digitales del club: la web, los formularios y todo lo que funciona detrás.",
-        href: "areas/ti.html", photo: "ti", icon: "gear" },
       { id: "investigacion", num: "Área 01", name: "Investigación e Insights", color: "#6a5bd0",
         desc: "Salimos a mirar, preguntamos y analizamos datos para convertir lo que pasa en la calle en hallazgos claros.",
         href: "areas/investigacion-e-insights.html", photo: "investigacion", icon: "eye" },
+      { id: "ti", num: "Área 02", name: "T.I.", color: "#4f83cc",
+        desc: "Construimos y cuidamos las herramientas digitales del club: la web, los formularios y todo lo que funciona detrás.",
+        href: "areas/ti.html", photo: "ti", icon: "gear" },
       { id: "media", num: "Área 03", name: "Media Audiovisual", color: "#f0502f",
         desc: "Contamos lo que encontramos en foto y video: piezas, reels y cobertura de cada actividad del club.",
         href: "areas/media-audiovisual.html", photo: "media-audiovisual", icon: "camera" },
@@ -143,13 +143,20 @@
     /* ---------- Miniaturas de publicaciones (marcadores) ---------- */
     var thumbs = document.querySelector(".thumbs");
     var EVENT_PHOTOS = ["portada", "evento-1", "evento-2", "evento-3", "evento-4", "evento-5", "evento-6"];
-    for (var n = 0; n < 12; n++) {
-      var li = document.createElement("li");
-      var img = document.createElement("img");
-      img.src = "assets/img/eventos/" + EVENT_PHOTOS[n % EVENT_PHOTOS.length] + ".webp";
-      img.alt = ""; img.loading = "lazy"; img.width = 200; img.height = 200;
-      li.appendChild(img); thumbs.appendChild(li);
-    }
+    [0, 3, 5].forEach(function (shift, r) {
+      var row = document.createElement("div"); row.className = "thumb-row";
+      var track = document.createElement("div"); track.className = "thumb-track";
+      track.style.setProperty("--dur", (34 + r * 9) + "s");
+      for (var c = 0; c < 2; c++) {          // dos copias = bucle continuo
+        for (var n = 0; n < EVENT_PHOTOS.length; n++) {
+          var img = document.createElement("img");
+          img.src = "assets/img/eventos/" + EVENT_PHOTOS[(n + shift) % EVENT_PHOTOS.length] + ".webp";
+          img.alt = ""; img.loading = "lazy"; img.width = 200; img.height = 200;
+          track.appendChild(img);
+        }
+      }
+      row.appendChild(track); thumbs.appendChild(row);
+    });
 
   }
 

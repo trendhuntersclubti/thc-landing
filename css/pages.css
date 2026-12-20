@@ -23,7 +23,7 @@
 
 /* ---------- Hero de área ---------- */
 .area-hero-grid { display: grid; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
-.area-hero .area-photo-back { background: var(--lime); transform: rotate(-4deg); inset: .3rem; }
+.area-hero .area-photo-back { background: var(--lime); transform: rotate(-3deg) scale(1.03); inset: .55rem; }
 .area-hero .ph-team { aspect-ratio: 4 / 3; box-shadow: 0 .6rem 1.5rem rgba(0,0,0,.25); }
 .area-hero .ph-team img { object-position: center 70%; }
 .area-hero-copy { display: grid; gap: clamp(.9rem, 2vw, 1.4rem); justify-items: start; min-width: 0; }
@@ -43,7 +43,7 @@
 @media (min-width: 860px) {
   .area-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .area-hero.is-flip .area-photo { order: 2; }
-  .area-hero.is-flip .area-photo-back { transform: rotate(3.5deg); }
+  .area-hero.is-flip .area-photo-back { transform: rotate(3deg) scale(1.03); }
 }
 
 /* ---------- ¿Qué hacemos? ---------- */

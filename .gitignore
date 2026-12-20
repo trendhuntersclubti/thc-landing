@@ -2,3 +2,5 @@
 Recursos/
 *.zip
 .DS_Store
+__pycache__/
+fondo index.jpeg
