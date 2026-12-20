@@ -85,7 +85,7 @@
       icon: panel.querySelector("[data-area-icon]")
     };
     var current = 0;
-    var wipe = makeWipe(); panel.appendChild(wipe);
+    var wipe = makeWipe(); panel.appendChild(wipe); var paintTimer;
 
     AREAS.forEach(function (a, i) {
       var b = document.createElement("button");
@@ -135,7 +135,8 @@
       if (animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         wipe.style.setProperty("--wipe-color", a.color);
         wipe.classList.remove("is-run"); void wipe.offsetWidth; wipe.classList.add("is-run");
-        setTimeout(paint, 300);   // el cambio ocurre cuando las barras cubren el panel
+        clearTimeout(paintTimer);
+        paintTimer = setTimeout(paint, 560);   // la última barra (la de arriba) cubre el panel entre ~470 y ~670 ms
       } else {
         paint();
       }
@@ -198,8 +199,9 @@
     arrive.style.setProperty("--wipe-color", sessionStorage.getItem("p5c") || "#e5f000");
     arrive.classList.add("is-leave");
     document.body.appendChild(arrive);
+    document.documentElement.classList.add("p5-reveal");
     document.documentElement.classList.remove("p5-arrive");
-    setTimeout(function () { arrive.remove(); }, 900);
+    setTimeout(function () { arrive.remove(); document.documentElement.classList.remove("p5-reveal"); }, 1500);
   }
 
   window.addEventListener("pageshow", function (ev) {
@@ -221,7 +223,7 @@
     w.classList.add("is-cover");
     document.body.appendChild(w);
     try { sessionStorage.setItem("p5", "1"); sessionStorage.setItem("p5c", color.trim()); } catch (er) {}
-    setTimeout(function () { window.location.href = href; }, 520);
+    setTimeout(function () { window.location.href = href; }, 640);
   });
 
   /* ---------- Año del footer ---------- */

@@ -623,20 +623,26 @@ section[id] { scroll-margin-top: var(--header-h); }
 .p5-wipe i:nth-child(1) { --c: #000; }
 .p5-wipe i:nth-child(2) { --c: var(--wipe-color, var(--lime)); }
 .p5-wipe i:nth-child(3) { --c: var(--lime); }
-.p5-wipe.is-run i { animation: p5-sweep .75s cubic-bezier(.65, 0, .35, 1) both; }
+.p5-wipe.is-run i { animation: p5-sweep .85s cubic-bezier(.65, 0, .35, 1) both; }
 .p5-wipe.is-run i:nth-child(2) { animation-delay: .07s; }
 .p5-wipe.is-run i:nth-child(3) { animation-delay: .14s; }
-@keyframes p5-sweep { 0% { transform: translateX(-130%) skewX(-16deg); } 100% { transform: translateX(130%) skewX(-16deg); } }
+@keyframes p5-sweep { 0% { transform: translateX(-130%) skewX(-16deg); } 38% { transform: translateX(0) skewX(-16deg); } 62% { transform: translateX(0) skewX(-16deg); } 100% { transform: translateX(130%) skewX(-16deg); } }
 /* entrada a página: cubre y se retira */
-.p5-wipe.is-cover i { animation: p5-cover .42s cubic-bezier(.65, 0, .35, 1) both; }
+.p5-wipe.is-full i:nth-child(2) { --c: color-mix(in srgb, var(--wipe-color, #e5f000) 55%, #000); }
+.p5-wipe.is-full i:nth-child(3) { --c: var(--wipe-color, #e5f000); }
+.p5-wipe.is-cover i { animation: p5-cover .5s cubic-bezier(.65, 0, .35, 1) both; }
 .p5-wipe.is-cover i:nth-child(2) { animation-delay: .06s; }
 .p5-wipe.is-cover i:nth-child(3) { animation-delay: .12s; }
 @keyframes p5-cover { 0% { transform: translateX(-130%) skewX(-16deg); } 100% { transform: translateX(0) skewX(-16deg); } }
-.p5-wipe.is-leave i { transform: translateX(0) skewX(-16deg); animation: p5-leave .55s cubic-bezier(.65, 0, .35, 1) both; }
-.p5-wipe.is-leave i:nth-child(2) { animation-delay: .06s; }
-.p5-wipe.is-leave i:nth-child(3) { animation-delay: .12s; }
+.p5-wipe.is-leave i { transform: translateX(0) skewX(-16deg); animation: p5-leave .9s cubic-bezier(.55, 0, .25, 1) both; }
+.p5-wipe.is-leave i:nth-child(1) { animation-delay: .16s; }
+.p5-wipe.is-leave i:nth-child(2) { animation-delay: .08s; }
+.p5-wipe.is-leave i:nth-child(3) { animation-delay: 0s; }
 @keyframes p5-leave { 0% { transform: translateX(0) skewX(-16deg); } 100% { transform: translateX(130%) skewX(-16deg); } }
-html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: #000; z-index: 399; }
+html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var(--p5c, #000); z-index: 399; }
+/* el contenido de la página aparece suave detrás de las barras */
+.p5-reveal main { animation: p5-fade .9s .25s cubic-bezier(.2, .6, .2, 1) both; }
+@keyframes p5-fade { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
 .area-panel.is-changing .area-info, .area-panel.is-changing .area-photo { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn::before, .btn-unirse::before, .filter-btn::before, .area-tab::before, .pub-chip::before, .area-chip::before { transition: none; }
