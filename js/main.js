@@ -222,7 +222,7 @@
   var MEMBER_ALT = "Integrante de Trend Hunters en las calles de Lima";
   function memberPhotos() {
     return ["img-9609", "img-9518", "img-0029", "img-9563", "img-9594", "img-0043", "img-9580",
-            "img-9616", "img-9483", "img-9831", "img-9853", "img-0027", "img-9855", "img-9569"];
+            "img-9616", "img-9483", "img-9831", "img-9853", "img-0027", "img-9855", "img-9569", "ismael"];
   }
   // opts.next(): devuelve {src, alt} de la siguiente foto del ciclo, o null si la foto no rota por sí sola
   function PhotoShader(img, opts) {
