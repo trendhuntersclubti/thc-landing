@@ -407,7 +407,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 .area-photo { position: relative; padding: 1rem; width: min(100%, 31rem); justify-self: center; margin-inline: auto; }
 .area-photo-back {
   position: absolute; inset: .5rem; background: var(--area); border-radius: 1.1rem;
-  transform: rotate(-2.5deg) scale(1.03); transform-origin: center; transition: background-color .3s;
+  transform: rotate(-2.5deg) scale(1.03); transform-origin: center;
 }
 .area-photo .ph-team { position: relative; transform: rotate(1deg); }
 .area-info { display: grid; gap: 1rem; justify-items: start; }
@@ -436,9 +436,27 @@ section[id] { scroll-margin-top: var(--header-h); }
   .area-panel { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .area-icon { display: block; position: absolute; right: 0; bottom: -1rem; width: 7rem; }
 }
-/* Animación al cambiar de área */
-.area-panel.is-changing .area-info, .area-panel.is-changing .area-photo { opacity: 0; transform: translateY(8px); }
-.area-info, .area-photo { transition: opacity .25s ease, transform .25s ease; }
+/* Cambio de área en el Index: el color se mezcla suave y la foto sale desde atrás */
+@property --area { syntax: "<color>"; inherits: true; initial-value: #6a5bd0; }
+.areas { transition: --area .7s ease; }
+.area-photo-back { z-index: 1; transition: transform .7s cubic-bezier(.3, 1.4, .5, 1); }
+.area-photo .ph-team { z-index: 2; }
+.area-panel.is-leaving .area-photo .ph-team { animation: area-photo-out .34s cubic-bezier(.5, 0, .9, .6) both; }
+.area-panel.is-leaving .area-photo-back { transform: rotate(-5deg) scale(1.0); }
+.area-panel.is-leaving .area-info { animation: area-info-out .3s ease both; }
+.area-panel.is-entering .area-photo .ph-team { animation: area-photo-in .85s cubic-bezier(.2, .8, .25, 1) both; }
+.area-panel.is-entering .area-photo-back { transform: rotate(-2.5deg) scale(1.03); }
+.area-panel.is-entering .area-info { animation: area-info-in .7s .15s cubic-bezier(.2, .8, .25, 1) both; }
+@keyframes area-photo-out { to { opacity: 0; transform: translate(-7%, 4%) rotate(-4deg) scale(.9); z-index: 0; } }
+@keyframes area-photo-in {
+  0%   { opacity: 0; transform: translate(9%, -5%) rotate(5deg) scale(.86); z-index: 0; }
+  40%  { opacity: 1; transform: translate(4%, -2%) rotate(3deg) scale(.94); z-index: 0; }
+  41%  { z-index: 2; }
+  100% { opacity: 1; transform: rotate(1deg); z-index: 2; }
+}
+@keyframes area-info-out { to { opacity: 0; transform: translateX(-1.2rem); } }
+@keyframes area-info-in { from { opacity: 0; transform: translateX(1.5rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .areas { transition: none; } }
 
 /* =========================================================
    PUBLICACIONES

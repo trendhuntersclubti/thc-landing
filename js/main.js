@@ -85,7 +85,7 @@
       icon: panel.querySelector("[data-area-icon]")
     };
     var current = 0;
-    var wipe = makeWipe(); panel.appendChild(wipe); var paintTimer;
+    var paintTimer, changeId = 0;
 
     AREAS.forEach(function (a, i) {
       var b = document.createElement("button");
@@ -130,13 +130,31 @@
           t.tabIndex = k === i ? 0 : -1;
         });
         select.value = String(i);
-        panel.classList.remove("is-changing");
       }
       if (animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        wipe.style.setProperty("--wipe-color", a.color);
-        wipe.classList.remove("is-run"); void wipe.offsetWidth; wipe.classList.add("is-run");
+        // 1) sale la foto actual hacia atrás; 2) cambia color y contenido; 3) entra la nueva desde atrás
+        var token = ++changeId;
+        section.style.setProperty("--area", a.color);          // el color se mezcla desde el primer instante
+        Array.prototype.forEach.call(tabsBox.children, function (t, k) {
+          t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1;
+        });
+        select.value = String(i);
         clearTimeout(paintTimer);
-        paintTimer = setTimeout(paint, 560);   // la última barra (la de arriba) cubre el panel entre ~470 y ~670 ms
+        panel.classList.remove("is-entering");
+        panel.classList.add("is-leaving");
+        var pre = new Image();
+        pre.src = "assets/img/areas/" + a.photo + ".webp";
+        var ready = pre.decode ? pre.decode().catch(function () {}) : Promise.resolve();
+        paintTimer = setTimeout(function () {
+          ready.then(function () {
+            if (token !== changeId) return;
+            paint();
+            panel.classList.remove("is-leaving");
+            void panel.offsetWidth;
+            panel.classList.add("is-entering");
+            setTimeout(function () { if (token === changeId) panel.classList.remove("is-entering"); }, 1000);
+          });
+        }, 340);
       } else {
         paint();
       }
