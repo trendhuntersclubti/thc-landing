@@ -575,3 +575,6 @@ section[id] { scroll-margin-top: var(--header-h); }
 .street li:nth-child(even) { margin-top: 1.25rem; }
 .street img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; }
 @media (min-width: 700px) { .street { grid-template-columns: repeat(4, 1fr); } .street li:nth-child(even) { margin-top: 2rem; } }
+
+.cover-photo { background: var(--green-900); padding: 0; }
+.cover-photo img { width: 100%; height: 100%; max-width: 100%; max-height: none; object-fit: contain; filter: none; }

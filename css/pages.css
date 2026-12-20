@@ -287,3 +287,6 @@
 .pubs-hero-copy { min-width: 0; }
 .pubs-hero .display-xl { font-size: clamp(2.2rem, 1rem + 6vw, 5.2rem); max-width: 100%; overflow-wrap: anywhere; }
 @media (min-width: 900px) { .pubs-hero .display-xl { font-size: clamp(2.6rem, 1rem + 4.4vw, 5.4rem); } }
+
+.project-cover .cover-photo { aspect-ratio: auto; padding: clamp(1rem, 3vw, 2rem); }
+.project-cover .cover-photo img { width: auto; height: auto; max-width: min(100%, 30rem); margin-inline: auto; }
