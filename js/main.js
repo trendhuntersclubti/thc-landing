@@ -183,7 +183,7 @@
   /* ---------- "El club": retratos que cambian por otros integrantes ---------- */
   var streetImgs = document.querySelectorAll(".street .street-ph img");
   if (streetImgs.length) {
-    var shown = {}, BASE = "assets/img/club/fotos/";
+    var shown = {}, BASE = "assets/img/club/fotos/fotos-transicion/";
     Array.prototype.forEach.call(streetImgs, function (im, k) {
       shown[k] = im.getAttribute("src");
       PhotoShader(im, {
@@ -221,8 +221,8 @@
   /* ---------- Shader diagonal en fotos (estilo Persona 5) ---------- */
   var MEMBER_ALT = "Integrante de Trend Hunters en las calles de Lima";
   function memberPhotos() {
-    return ["img-9609", "img-9518", "img-0029", "img-9563", "img-9594", "img-0043", "img-9580",
-            "img-9616", "img-9483", "img-9831", "img-9853", "img-0027", "img-9855", "img-9569", "ismael"];
+    return ["img-9616", "img-9518", "ismael", "img-9594", "img-0029", "img-0044-2", "img-9580",
+            "copia-de-img-9478", "img-9831", "img-9853"];
   }
   // opts.next(): devuelve {src, alt} de la siguiente foto del ciclo, o null si la foto no rota por sí sola
   function PhotoShader(img, opts) {
