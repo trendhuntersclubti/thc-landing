@@ -290,3 +290,10 @@
 
 .project-cover .cover-photo { aspect-ratio: auto; padding: clamp(1rem, 3vw, 2rem); }
 .project-cover .cover-photo img { width: auto; height: auto; max-width: min(100%, 30rem); margin-inline: auto; }
+
+.act-photos { display: flex; gap: .75rem; margin-top: 1.25rem; }
+.act-photos li { flex: 1 1 0; max-width: 11rem; border: .25rem solid var(--white); box-shadow: .25rem .25rem 0 rgba(0,0,0,.3); }
+.act-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.act-photos img { height: auto; }
+.logro > div:last-child { padding-inline: 1.25rem; }
+@media (min-width: 700px) { .logro > div:last-child { padding-block: 1.25rem; } }
