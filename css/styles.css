@@ -582,7 +582,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 .street { max-width: 64rem; margin-inline: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(.75rem, 2vw, 1.5rem); margin-top: clamp(2rem, 5vw, 4rem); }
 .street li { background: var(--white); padding: .35rem; box-shadow: .3rem .3rem 0 rgba(0,0,0,.18); transform: rotate(var(--r, 0deg)); }
 .street li:nth-child(even) { margin-top: 1.25rem; }
-.street img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; }
+.street .street-ph { aspect-ratio: 4 / 5; }
+.street img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 @media (min-width: 700px) { .street { grid-template-columns: repeat(4, 1fr); } .street li:nth-child(even) { margin-top: 2rem; } }
 
 .cover-photo { background: var(--green-900); padding: 0; }
@@ -661,12 +662,14 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 
 /* ---- Shader diagonal en las fotos de equipo (estilo Persona 5) ---- */
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
-.ph-team { --p: 0; --edge: calc(var(--p) * 170% - 35%); }
-.ph-team.is-shading { --p: 1; transition: --p .85s cubic-bezier(.65, 0, .3, 1); }
-.ph-team.no-t { transition: none !important; }
-.ph-team .ph-next, .ph-team .ph-slash { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ph-team .ph-next { object-fit: cover; object-position: center; clip-path: polygon(0 0, var(--edge) 0, calc(var(--edge) - 30%) 100%, 0 100%); }
-.ph-team .ph-slash { background: #000; clip-path: polygon(var(--edge) 0, calc(var(--edge) + 14%) 0, calc(var(--edge) - 16%) 100%, calc(var(--edge) - 30%) 100%); }
-.ph-team .ph-slash.s2 { background: var(--area, var(--lime)); clip-path: polygon(calc(var(--edge) + 14%) 0, calc(var(--edge) + 26%) 0, calc(var(--edge) - 4%) 100%, calc(var(--edge) - 16%) 100%); }
-.ph-team .ph-slash.s3 { background: var(--lime); clip-path: polygon(calc(var(--edge) + 26%) 0, calc(var(--edge) + 30%) 0, calc(var(--edge) - 0%) 100%, calc(var(--edge) - 4%) 100%); }
-@media (prefers-reduced-motion: reduce) { .ph-team.is-shading { transition: none; } }
+.shade { --p: 0; --edge: calc(var(--p) * 170% - 35%); }
+.shade.is-shading { --p: 1; transition: --p .85s cubic-bezier(.65, 0, .3, 1); }
+.shade.no-t { transition: none !important; }
+.shade .ph-next, .shade .ph-slash { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.shade .ph-next { object-fit: cover; object-position: center; clip-path: polygon(0 0, var(--edge) 0, calc(var(--edge) - 30%) 100%, 0 100%); }
+.shade .ph-slash { background: #000; clip-path: polygon(var(--edge) 0, calc(var(--edge) + 14%) 0, calc(var(--edge) - 16%) 100%, calc(var(--edge) - 30%) 100%); }
+.shade .ph-slash.s2 { background: var(--area, var(--lime)); clip-path: polygon(calc(var(--edge) + 14%) 0, calc(var(--edge) + 26%) 0, calc(var(--edge) - 4%) 100%, calc(var(--edge) - 16%) 100%); }
+.shade .ph-slash.s3 { background: var(--lime); clip-path: polygon(calc(var(--edge) + 26%) 0, calc(var(--edge) + 30%) 0, calc(var(--edge) - 0%) 100%, calc(var(--edge) - 4%) 100%); }
+@media (prefers-reduced-motion: reduce) { .shade.is-shading { transition: none; } }
+.street .street-ph { position: relative; overflow: hidden; }
+.street .street-ph img { display: block; }

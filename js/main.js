@@ -86,7 +86,7 @@
     };
     var current = 0;
     var paintTimer, changeId = 0;
-    var shader = PhotoShader(els.photo, function () { return "Equipo del área " + AREAS[current].name; });
+    var shader = PhotoShader(els.photo);
 
     AREAS.forEach(function (a, i) {
       var b = document.createElement("button");
@@ -142,7 +142,7 @@
         clearTimeout(paintTimer);
         panel.classList.remove("is-entering");
         panel.classList.add("is-leaving");
-        shader.setTeam("assets/img/areas/" + a.photo + ".webp", "Equipo del área " + a.name, false);
+        shader.swap("assets/img/areas/" + a.photo + ".webp", "Equipo del área " + a.name, false);
         paintTimer = setTimeout(function () {
           if (token !== changeId) return;
           paint();
@@ -153,7 +153,7 @@
         }, 340);
       } else {
         paint();
-        shader.setTeam("assets/img/areas/" + a.photo + ".webp", "Equipo del área " + a.name, true);
+        shader.swap("assets/img/areas/" + a.photo + ".webp", "Equipo del área " + a.name, true);
       }
     }
     selectArea(0, false);
@@ -178,9 +178,26 @@
 
   }
 
-  /* ---------- Foto del héroe en páginas de área ---------- */
-  var heroPhoto = document.querySelector(".area-hero .ph-team img");
-  if (heroPhoto) { var heroAlt = heroPhoto.alt; PhotoShader(heroPhoto, function () { return heroAlt; }); }
+  
+
+  /* ---------- "El club": retratos que cambian por otros integrantes ---------- */
+  var streetImgs = document.querySelectorAll(".street .street-ph img");
+  if (streetImgs.length) {
+    var shown = {}, BASE = "assets/img/club/fotos/";
+    Array.prototype.forEach.call(streetImgs, function (im, k) {
+      shown[k] = im.getAttribute("src");
+      PhotoShader(im, {
+        interval: 5200, delay: 2600 + k * 1300,
+        onChange: function (src) { shown[k] = src; },
+        next: function () {
+          var used = Object.keys(shown).map(function (x) { return shown[x]; });
+          var pool = memberPhotos().map(function (n) { return BASE + n + ".webp"; })
+            .filter(function (u) { return used.indexOf(u) === -1; });
+          return { src: pool[Math.floor(Math.random() * pool.length)], alt: MEMBER_ALT };
+        }
+      });
+    });
+  }
 
   /* ---------- Filtros de proyectos ---------- */
   var grid = document.getElementById("project-grid");
@@ -201,23 +218,25 @@
     });
   }
 
-  /* ---------- Shader diagonal en fotos de equipo (estilo Persona 5) ---------- */
-  function memberPhotos() { return ["img-9609", "img-9518", "img-0029", "img-9563", "img-9594", "img-0043", "img-9580",
-                       "img-9616", "img-9483", "img-9831", "img-9853", "img-0027", "img-9855", "img-9569"]; }
-  
-  function PhotoShader(img, teamAlt) {
+  /* ---------- Shader diagonal en fotos (estilo Persona 5) ---------- */
+  var MEMBER_ALT = "Integrante de Trend Hunters en las calles de Lima";
+  function memberPhotos() {
+    return ["img-9609", "img-9518", "img-0029", "img-9563", "img-9594", "img-0043", "img-9580",
+            "img-9616", "img-9483", "img-9831", "img-9853", "img-0027", "img-9855", "img-9569"];
+  }
+  // opts.next(): devuelve {src, alt} de la siguiente foto del ciclo, o null si la foto no rota por sí sola
+  function PhotoShader(img, opts) {
+    opts = opts || {};
     var frame = img.parentElement;
+    frame.classList.add("shade");
     var next = document.createElement("img");
     next.className = "ph-next"; next.alt = ""; next.setAttribute("aria-hidden", "true");
     frame.appendChild(next);
     ["", "s2", "s3"].forEach(function (c) {
       var sl = document.createElement("span"); sl.className = "ph-slash " + c; sl.setAttribute("aria-hidden", "true"); frame.appendChild(sl);
     });
-    var base = img.getAttribute("src").replace(/areas\/[^/]+$/, "club/fotos/");
-    var team = img.getAttribute("src"), seq = 0, busy = false, pending = null, timer = null, visible = false;
+    var busy = false, pending = null, timer = null, visible = false, first = true;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var order = memberPhotos();
-    function list() { return [team].concat(order.map(function (n) { return base + n + ".webp"; })); }
     function show(src, alt, instant) {
       if (instant || reduce) { img.src = src; img.alt = alt; return Promise.resolve(); }
       return new Promise(function (done) {
@@ -243,28 +262,26 @@
       busy = true;
       (function run() {
         var job = pending; pending = null;
+        if (opts.onChange) opts.onChange(job.src);
         show(job.src, job.alt).then(function () { if (pending) run(); else { busy = false; schedule(); } });
       })();
     }
     function schedule() {
       clearTimeout(timer);
-      if (reduce || !visible) return;
+      if (reduce || !visible || !opts.next) return;
+      var wait = first ? (opts.delay || opts.interval || 4600) : (opts.interval || 4600);
       timer = setTimeout(function () {
         if (document.hidden) { schedule(); return; }
-        var l = list(); seq = (seq + 1) % l.length;
-        go(l[seq], seq === 0 ? teamAlt() : "Integrante de Trend Hunters en las calles de Lima");
-      }, 4600);
+        first = false;
+        var n = opts.next();
+        if (n) go(n.src, n.alt); else schedule();
+      }, wait);
     }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible && !busy) schedule(); else clearTimeout(timer); }, { threshold: 0.3 }).observe(frame);
     }
     return {
-      // cambia a la foto de equipo de otra área y reinicia el ciclo de integrantes
-      setTeam: function (src, alt, instant) {
-        team = src; seq = 0;
-        order = memberPhotos().sort(function () { return Math.random() - .5; });
-        if (instant) { img.src = src; img.alt = alt; schedule(); } else go(src, alt);
-      }
+      swap: function (src, alt, instant) { if (instant) { img.src = src; img.alt = alt; } else go(src, alt); }
     };
   }
 
