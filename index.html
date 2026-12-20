@@ -6,21 +6,18 @@
   <title>Trend Hunters USIL — La calle habla, nosotros la escuchamos</title>
   <meta name="description" content="Trend Hunters Club es un club estudiantil multidisciplinario de la USIL enfocado en potenciar el talento mediante el aprendizaje colaborativo.">
   <meta name="theme-color" content="#000000">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@400;500;600;700&family=Pinyon+Script&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/BDPlakatbau.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/NeulisNeue.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-page="index">
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
-  <!-- ============ HEADER ============ -->
+  <!--@header-->
   <header class="site-header" id="top">
     <div class="header-inner">
-      <a class="brand" href="#top" aria-label="Trend Hunters USIL, inicio">
-        <!-- Reemplazar por <img src="assets/logo.svg"> cuando esté el logo del gato -->
-        <span class="brand-mark" aria-hidden="true">TH</span>
-        <span class="brand-name">Trend<br>Hunters</span>
+      <a class="brand" href="index.html" aria-label="Trend Hunters USIL, inicio">
+        <img src="assets/logos/logo.svg" alt="Trend Hunters USIL" width="223" height="203">
       </a>
 
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu">
@@ -30,15 +27,16 @@
 
       <nav class="nav" id="menu" aria-label="Principal">
         <ul>
-          <li><a href="#el-club">El club</a></li>
-          <li><a href="#areas">Áreas</a></li>
-          <li><a href="#proyectos">Proyectos</a></li>
-          <li><a href="#publicaciones">Publicaciones</a></li>
+          <li><a href="index.html#el-club">El club</a></li>
+          <li><a href="index.html#areas">Áreas</a></li>
+          <li><a href="proyectos.html">Proyectos</a></li>
+          <li><a href="publicaciones.html">Publicaciones</a></li>
           <li><a href="#unete">Únete</a></li>
         </ul>
       </nav>
     </div>
   </header>
+  <!--@/header-->
 
   <main id="contenido">
 
@@ -77,8 +75,7 @@
           </div>
 
           <figure class="club-figure" aria-hidden="true">
-            <!-- Imagen: recorte de personas caminando (PNG con fondo transparente) -->
-            <div class="ph ph-cutout"><span>PNG<br>personas</span></div>
+            <img src="assets/img/collage/personas-caminando.webp" alt="" width="500" height="450" loading="lazy">
           </figure>
         </div>
 
@@ -98,7 +95,7 @@
         <div class="container featured-grid">
           <figure class="featured-media">
             <span class="sticker">Destacado</span>
-            <div class="ph ph-photo"><span>Foto proyecto destacado</span></div>
+            <div class="cover cover-dark"><img src="assets/img/collage/binoculares.webp" alt="" width="300" height="350" loading="lazy"><img class="cover-b" src="assets/img/collage/ojo.webp" alt="" width="455" height="370" loading="lazy"></div>
           </figure>
           <div class="featured-copy">
             <p class="meta"><span>01</span> / Investigación</p>
@@ -112,19 +109,19 @@
       <div class="container">
         <div class="project-cards">
           <article class="project-card">
-            <div class="ph ph-photo"><span>Foto proyecto 2</span></div>
+            <div class="cover cover-cream"><img src="assets/img/collage/personas-caminando.webp" alt="" width="500" height="450" loading="lazy"></div>
             <span class="chip-label">02 / Reporte</span>
-            <h3 class="display-sm">Proyecto 2</h3>
+            <h3 class="display-sm">Lima a pie</h3>
             <p>Un recorrido por las calles del Centro de Lima para ver cómo compartimos el espacio público.</p>
-            <a class="card-link" href="proyectos/proyecto-2.html">Ver proyecto <span aria-hidden="true">↗</span></a>
+            <a class="card-link" href="proyectos/lima-a-pie.html">Ver proyecto <span aria-hidden="true">↗</span></a>
           </article>
 
           <article class="project-card">
-            <div class="ph ph-photo"><span>Foto proyecto 3</span></div>
+            <div class="cover cover-lime"><img src="assets/img/collage/grupo-estudiantes.webp" alt="" width="455" height="410" loading="lazy"></div>
             <span class="chip-label">03 / Trabajo realizado</span>
-            <h3 class="display-sm">Proyecto 3</h3>
+            <h3 class="display-sm">Mercado sin plástico</h3>
             <p>Una campaña en mercados de barrio para que llevar una bolsa reutilizable se vuelva costumbre.</p>
-            <a class="card-link" href="proyectos/proyecto-3.html">Ver proyecto <span aria-hidden="true">↗</span></a>
+            <a class="card-link" href="proyectos/mercado-sin-plastico.html">Ver proyecto <span aria-hidden="true">↗</span></a>
           </article>
         </div>
 
@@ -150,7 +147,7 @@
         <div class="area-panel" id="area-panel" role="tabpanel" aria-live="polite">
           <figure class="area-photo" aria-hidden="true">
             <div class="area-photo-back"></div>
-            <div class="ph ph-team"><span>Foto team área</span></div>
+            <div class="ph ph-team"><img data-area-photo src="assets/img/areas/ti.webp" alt="" width="1000" height="1250" loading="lazy"></div>
           </figure>
 
           <div class="area-info">
@@ -160,7 +157,7 @@
             <a class="btn btn-lime btn-sm" data-area-link href="areas/ti.html">Ver más</a>
           </div>
 
-          <div class="ph ph-trendi" aria-hidden="true"><span>Trendi<br>PNG</span></div>
+          <span class="area-icon" data-area-icon aria-hidden="true"></span>
         </div>
       </div>
     </section>
@@ -169,7 +166,7 @@
     <section class="pubs torn-top" id="publicaciones" aria-labelledby="pubs-title">
       <div class="container">
         <div class="section-rule section-rule-dark" aria-hidden="true"></div>
-        <h2 id="pubs-title" class="display-lg">Publicaciones</h2>
+        <h2 id="pubs-title" class="display-lg is-brand">Publicaciones</h2>
 
         <div class="pubs-grid">
           <div class="pubs-main">
@@ -188,35 +185,46 @@
       </div>
     </section>
 
-    <!-- ============ ÚNETE ============ -->
-    <section class="join torn-top" id="unete" aria-labelledby="join-title">
-      <div class="container join-grid">
-        <div class="join-copy">
-          <h2 id="join-title" class="display-join">
-            Ven a<br>encontrar<br><span class="hl-lime">tendencias</span>
-          </h2>
-          <p class="lead">Somos un club curioso, urbano y joven. Si te mueve la calle, los datos y las ideas nuevas, aquí tienes un lugar.</p>
-          <a class="btn btn-sticker" href="#">Unirse</a>
-        </div>
-
-        <figure class="join-figure" aria-hidden="true">
-          <p class="note">te estamos<br>esperando</p>
-          <!-- Imagen: mascota (gato) PNG con fondo transparente -->
-          <div class="ph ph-mascot"><span>Mascota<br>PNG</span></div>
+    <!-- ============ PITCH ============ -->
+    <section class="pitch torn-top" id="ven" aria-labelledby="pitch-title">
+      <div class="container pitch-grid">
+        <h2 id="pitch-title" class="display-join">
+          Ven a<br>encontrar<br><span class="hl-lime">tendencias</span>
+        </h2>
+        <p class="lead">Somos un club curioso, urbano y joven. Si te mueve la calle, los datos y las ideas nuevas, aquí tienes un lugar.</p>
+        <figure class="pitch-figure" aria-hidden="true">
+          <img src="assets/img/collage/persona-principal.webp" alt="" width="385" height="610" loading="lazy">
         </figure>
       </div>
     </section>
+
+    <!--@band-->
+  <section class="join-band" id="unete" aria-labelledby="band-title">
+    <div class="container join-band-inner">
+      <h2 id="band-title" class="band-title">Únete al club</h2>
+      <svg class="band-arrow" viewBox="0 0 300 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 34C40 58 84 72 122 64c46-10 36-56 6-50-30 6-14 52 48 44 40-5 74-14 114-14M262 26l30 18-28 14"/>
+      </svg>
+      <a class="btn-unirse" href="#">Unirse
+        <svg class="spark" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 36 16 22M24 30 26 8M34 32 46 20"/></svg>
+      </a>
+    </div>
+  </section>
+  <!--@/band-->
   </main>
 
-  <!-- ============ FOOTER ============ -->
+  <!--@footer-->
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-top">
-        <p class="footer-logo" aria-label="Trend Hunters">Trend<br>Hunters</p>
+      <div class="footer-main">
+        <a class="footer-logo" href="index.html" aria-label="Trend Hunters USIL, inicio">
+          <img src="assets/logos/wordmark.svg" alt="Trend Hunters" width="135" height="103">
+        </a>
         <ul class="footer-social">
           <li><a href="#" rel="noopener" target="_blank">Instagram <span aria-hidden="true">↗</span></a></li>
           <li><a href="#" rel="noopener" target="_blank">LinkedIn <span aria-hidden="true">↗</span></a></li>
         </ul>
+        <p class="footer-lema"><span class="script" aria-hidden="true">L</span><span class="sr-only">L</span>a calle habla, nosotros la escuchamos</p>
       </div>
       <div class="footer-bottom">
         <p>© <span id="year">2026</span> Trend Hunters USIL <span class="sep">/</span> Lima, PE</p>
@@ -224,6 +232,7 @@
       </div>
     </div>
   </footer>
+  <!--@/footer-->
 
   <script src="js/main.js"></script>
 </body>
