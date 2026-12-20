@@ -85,6 +85,7 @@
       icon: panel.querySelector("[data-area-icon]")
     };
     var current = 0;
+    var wipe = makeWipe(); panel.appendChild(wipe);
 
     AREAS.forEach(function (a, i) {
       var b = document.createElement("button");
@@ -132,8 +133,9 @@
         panel.classList.remove("is-changing");
       }
       if (animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        panel.classList.add("is-changing");
-        setTimeout(paint, 180);
+        wipe.style.setProperty("--wipe-color", a.color);
+        wipe.classList.remove("is-run"); void wipe.offsetWidth; wipe.classList.add("is-run");
+        setTimeout(paint, 300);   // el cambio ocurre cuando las barras cubren el panel
       } else {
         paint();
       }
@@ -178,6 +180,49 @@
       });
     });
   }
+
+  /* ---------- Barrido estilo Persona 5 ---------- */
+  function makeWipe(full) {
+    var w = document.createElement("div");
+    w.className = "p5-wipe" + (full ? " is-full" : "");
+    w.setAttribute("aria-hidden", "true");
+    w.innerHTML = "<i></i><i></i><i></i>";
+    return w;
+  }
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Llegada a una página de área: las barras cubren la pantalla y se retiran.
+  if (document.documentElement.classList.contains("p5-arrive")) {
+    try { sessionStorage.removeItem("p5"); } catch (e) {}
+    var arrive = makeWipe(true);
+    arrive.style.setProperty("--wipe-color", sessionStorage.getItem("p5c") || "#e5f000");
+    arrive.classList.add("is-leave");
+    document.body.appendChild(arrive);
+    document.documentElement.classList.remove("p5-arrive");
+    setTimeout(function () { arrive.remove(); }, 900);
+  }
+
+  window.addEventListener("pageshow", function (ev) {
+    if (ev.persisted) Array.prototype.forEach.call(document.querySelectorAll(".p5-wipe.is-full"), function (n) { n.remove(); });
+  });
+
+  // Salida hacia una página de área (botones "Ver más" y chips de áreas)
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest('a[href*="areas/"], .area-chip');
+    if (!link || reduceMotion || e.defaultPrevented || e.button !== 0 ||
+        e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === "_blank") return;
+    var href = link.href;
+    if (!/areas\/[^/]+\.html/.test(href)) return;
+    e.preventDefault();
+    var color = link.style.getPropertyValue("--chip") ||
+      (getComputedStyle(document.getElementById("areas") || document.body).getPropertyValue("--area")) || "#e5f000";
+    var w = makeWipe(true);
+    w.style.setProperty("--wipe-color", color.trim() || "#e5f000");
+    w.classList.add("is-cover");
+    document.body.appendChild(w);
+    try { sessionStorage.setItem("p5", "1"); sessionStorage.setItem("p5c", color.trim()); } catch (er) {}
+    setTimeout(function () { window.location.href = href; }, 520);
+  });
 
   /* ---------- Año del footer ---------- */
   var y = document.getElementById("year");

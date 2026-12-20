@@ -578,3 +578,68 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .cover-photo { background: var(--green-900); padding: 0; }
 .cover-photo img { width: 100%; height: 100%; max-width: 100%; max-height: none; object-fit: contain; filter: none; }
+
+/* =========================================================
+   ESTILO PERSONA 5: hover de botones + transiciones entre áreas
+   ========================================================= */
+.btn, .btn-unirse, .filter-btn, .area-tab, .pub-chip, .area-chip { position: relative; isolation: isolate; }
+.btn::before, .btn-unirse::before, .filter-btn::before, .area-tab::before, .pub-chip::before, .area-chip::before {
+  content: ""; position: absolute; inset: -2px; z-index: -1; pointer-events: none;
+  background: var(--p5-fill, var(--ink));
+  clip-path: polygon(0 0, 0 0, 0 50%, 0 100%, 0 100%, 0 50%);
+  transition: clip-path .32s cubic-bezier(.7, 0, .2, 1);
+}
+.btn:hover::before, .btn:focus-visible::before, .btn-unirse:hover::before, .btn-unirse:focus-visible::before,
+.filter-btn:hover::before, .filter-btn:focus-visible::before, .area-tab:hover::before, .area-tab:focus-visible::before,
+.pub-chip:hover::before, .pub-chip:focus-visible::before, .area-chip:hover::before, .area-chip:focus-visible::before {
+  clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 0 50%);
+}
+/* botones lima: relleno negro, texto lima */
+.btn, .btn-unirse { --p5-fill: var(--ink); }
+.btn:hover, .btn:focus-visible, .btn-unirse:hover, .btn-unirse:focus-visible { color: var(--lime); background-color: var(--lime); }
+.btn-lime:hover { background: var(--lime); transform: rotate(-1.5deg) scale(1.04); }
+.btn-sticker:hover, .btn-unirse:hover { transform: rotate(-3deg) scale(1.06); box-shadow: .45rem .45rem 0 rgba(0,0,0,.6); }
+/* filtros, pestañas y chips: relleno lima/área, texto negro */
+.filter-btn, .pub-chip { --p5-fill: var(--lime); }
+.area-tab { --p5-fill: var(--area, var(--lime)); }
+.filter-btn:not([aria-pressed="true"]):hover, .filter-btn:not([aria-pressed="true"]):focus-visible, .pub-chip:hover, .pub-chip:focus-visible,
+.area-tab:not([aria-selected="true"]):hover, .area-tab:not([aria-selected="true"]):focus-visible { color: var(--ink); background-color: transparent; }
+.filter-btn:hover, .area-tab:hover, .pub-chip:hover { transform: rotate(-2deg) scale(1.06); }
+.area-tab[aria-selected="true"]::before, .filter-btn[aria-pressed="true"]::before { display: none; }
+.area-tab[aria-selected="true"]:hover, .filter-btn[aria-pressed="true"]:hover { transform: rotate(-2deg) scale(1.06); }
+/* chips de área: relleno negro, texto del color del área */
+.area-chip { --p5-fill: var(--ink); }
+.area-chips li .area-chip:hover, .area-chips li .area-chip:focus-visible { color: var(--chip); transform: rotate(-2deg) scale(1.05); }
+/* enlaces con flecha: subrayado que corta en diagonal */
+.card-link, .link-arrow, .link-explore { transition: transform .2s ease, color .2s ease; }
+.card-link:hover, .link-arrow:hover, .link-explore:hover { transform: translateX(.3rem) skewX(-6deg); }
+
+/* ---- Barrido diagonal (cambio de área y de página) ---- */
+.area-panel { position: relative; }
+.p5-wipe { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.p5-wipe.is-full { position: fixed; z-index: 400; }
+.p5-wipe i { position: absolute; top: -10%; bottom: -10%; left: -30%; width: 160%; background: var(--c, #000);
+  transform: translateX(-130%) skewX(-16deg); }
+.p5-wipe i:nth-child(1) { --c: #000; }
+.p5-wipe i:nth-child(2) { --c: var(--wipe-color, var(--lime)); }
+.p5-wipe i:nth-child(3) { --c: var(--lime); }
+.p5-wipe.is-run i { animation: p5-sweep .75s cubic-bezier(.65, 0, .35, 1) both; }
+.p5-wipe.is-run i:nth-child(2) { animation-delay: .07s; }
+.p5-wipe.is-run i:nth-child(3) { animation-delay: .14s; }
+@keyframes p5-sweep { 0% { transform: translateX(-130%) skewX(-16deg); } 100% { transform: translateX(130%) skewX(-16deg); } }
+/* entrada a página: cubre y se retira */
+.p5-wipe.is-cover i { animation: p5-cover .42s cubic-bezier(.65, 0, .35, 1) both; }
+.p5-wipe.is-cover i:nth-child(2) { animation-delay: .06s; }
+.p5-wipe.is-cover i:nth-child(3) { animation-delay: .12s; }
+@keyframes p5-cover { 0% { transform: translateX(-130%) skewX(-16deg); } 100% { transform: translateX(0) skewX(-16deg); } }
+.p5-wipe.is-leave i { transform: translateX(0) skewX(-16deg); animation: p5-leave .55s cubic-bezier(.65, 0, .35, 1) both; }
+.p5-wipe.is-leave i:nth-child(2) { animation-delay: .06s; }
+.p5-wipe.is-leave i:nth-child(3) { animation-delay: .12s; }
+@keyframes p5-leave { 0% { transform: translateX(0) skewX(-16deg); } 100% { transform: translateX(130%) skewX(-16deg); } }
+html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: #000; z-index: 399; }
+.area-panel.is-changing .area-info, .area-panel.is-changing .area-photo { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .btn::before, .btn-unirse::before, .filter-btn::before, .area-tab::before, .pub-chip::before, .area-chip::before { transition: none; }
+  .p5-wipe { display: none; }
+  html.p5-arrive::before { display: none; }
+}
