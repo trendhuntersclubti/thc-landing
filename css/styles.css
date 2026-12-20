@@ -568,3 +568,10 @@ section[id] { scroll-margin-top: var(--header-h); }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Hunters en la calle (Index, dentro de "El club") */
+.street { max-width: 64rem; margin-inline: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(.75rem, 2vw, 1.5rem); margin-top: clamp(2rem, 5vw, 4rem); }
+.street li { background: var(--white); padding: .35rem; box-shadow: .3rem .3rem 0 rgba(0,0,0,.18); transform: rotate(var(--r, 0deg)); }
+.street li:nth-child(even) { margin-top: 1.25rem; }
+.street img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; }
+@media (min-width: 700px) { .street { grid-template-columns: repeat(4, 1fr); } .street li:nth-child(even) { margin-top: 2rem; } }
