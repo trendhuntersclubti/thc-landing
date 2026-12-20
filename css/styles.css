@@ -465,15 +465,31 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 .pubs-lead { font-family: var(--font-display); font-weight: 800; font-size: clamp(.95rem, .75rem + 1.1vw, 1.6rem); line-height: 1.3; max-width: 22ch; }
 .pubs-lead mark { background: var(--green-800); color: var(--lime); padding: 0 .25em; }
-.thumbs { display: grid; gap: clamp(.5rem, 1.5vw, 1rem); margin-top: clamp(1rem, 2.5vw, 2rem); max-width: 34rem; --sz: clamp(4.2rem, 3rem + 4vw, 6.5rem); }
-.thumb-row {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
-          mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%);
+.thumbs {
+  position: relative; isolation: isolate; display: grid; gap: clamp(.6rem, 1.6vw, 1.1rem);
+  margin: clamp(2.5rem, 5vw, 4rem) 0 clamp(2rem, 4vw, 3rem); max-width: 36rem;
+  --sz: clamp(4.6rem, 3.2rem + 4.4vw, 7.4rem);
+  transform: rotate(-6deg); transform-origin: left center;
 }
-.thumb-track { display: flex; gap: clamp(.5rem, 1.5vw, 1rem); width: max-content; animation: thumbs-right var(--dur, 40s) linear infinite; }
-.thumb-track img { width: var(--sz); height: var(--sz); border-radius: 22%; object-fit: cover; background: var(--green-800); flex: none; }
+/* banda oscura en diagonal detrás de las filas */
+.thumbs::before {
+  content: ""; position: absolute; z-index: -1; inset: -1.1rem -1.6rem; background: var(--green-800);
+  clip-path: polygon(0 6%, 100% 0, 100% 94%, 0 100%);
+}
+.thumb-row {
+  overflow: hidden; padding-block: .35rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+.thumb-track { display: flex; gap: clamp(.7rem, 1.8vw, 1.2rem); width: max-content; animation: thumbs-right var(--dur, 40s) linear infinite; }
+.thumb-row.is-left .thumb-track { animation-name: thumbs-left; }
+/* cada foto es un paralelogramo con borde lima y sombra dura */
+.thumb { flex: none; width: var(--sz); height: var(--sz); overflow: hidden; transform: skewX(-10deg);
+  border: 3px solid var(--lime); box-shadow: .35rem .35rem 0 #000; background: var(--green-600); }
+.thumb:nth-child(3n+2) { border-color: #fff; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; transform: skewX(10deg) scale(1.25); }
 @keyframes thumbs-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes thumbs-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .thumb-track { animation: none; } }
 .pubs-links { display: grid; align-content: center; gap: clamp(1.25rem, 4vw, 3.25rem); padding-left: clamp(1rem, 3vw, 3rem); border-left: 4px solid var(--green-800); }
 .pubs-links a {

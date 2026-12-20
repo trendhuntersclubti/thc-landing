@@ -162,15 +162,17 @@
     var thumbs = document.querySelector(".thumbs");
     var EVENT_PHOTOS = ["portada", "evento-1", "evento-2", "evento-3", "evento-4", "evento-5", "evento-6"];
     [0, 3, 5].forEach(function (shift, r) {
-      var row = document.createElement("div"); row.className = "thumb-row";
+      var row = document.createElement("div");
+      row.className = "thumb-row" + (r === 1 ? " is-left" : "");       // filas 1 y 3 hacia la derecha, la 2 hacia la izquierda
       var track = document.createElement("div"); track.className = "thumb-track";
-      track.style.setProperty("--dur", (34 + r * 9) + "s");
+      track.style.setProperty("--dur", [30, 38, 46][r] + "s");
       for (var c = 0; c < 2; c++) {          // dos copias = bucle continuo
         for (var n = 0; n < EVENT_PHOTOS.length; n++) {
+          var tile = document.createElement("span"); tile.className = "thumb";
           var img = document.createElement("img");
           img.src = "assets/img/eventos/" + EVENT_PHOTOS[(n + shift) % EVENT_PHOTOS.length] + ".webp";
           img.alt = ""; img.loading = "lazy"; img.width = 200; img.height = 200;
-          track.appendChild(img);
+          tile.appendChild(img); track.appendChild(tile);
         }
       }
       row.appendChild(track); thumbs.appendChild(row);
