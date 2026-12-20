@@ -183,17 +183,20 @@
   /* ---------- "El club": retratos que cambian por otros integrantes ---------- */
   var streetImgs = document.querySelectorAll(".street .street-ph img");
   if (streetImgs.length) {
-    var shown = {}, BASE = "assets/img/club/fotos/fotos-transicion/";
+    var BASE = "assets/img/club/fotos/fotos-transicion/", shown = {}, PHOTOS = memberPhotos(), cursor = streetImgs.length;
     Array.prototype.forEach.call(streetImgs, function (im, k) {
       shown[k] = im.getAttribute("src");
       PhotoShader(im, {
         interval: 5200, delay: 2600 + k * 1300,
         onChange: function (src) { shown[k] = src; },
+        // siguiente número de la lista (01, 02, 03…): vuelve a 01 al llegar al final y se salta las que ya se ven
         next: function () {
-          var used = Object.keys(shown).map(function (x) { return shown[x]; });
-          var pool = memberPhotos().map(function (n) { return BASE + n + ".webp"; })
-            .filter(function (u) { return used.indexOf(u) === -1; });
-          return { src: pool[Math.floor(Math.random() * pool.length)], alt: MEMBER_ALT };
+          var used = Object.keys(shown).map(function (x) { return shown[x]; }), src;
+          for (var t = 0; t < PHOTOS.length; t++) {
+            src = BASE + PHOTOS[cursor % PHOTOS.length] + ".webp"; cursor++;
+            if (used.indexOf(src) === -1) return { src: src, alt: MEMBER_ALT };
+          }
+          return null;
         }
       });
     });
@@ -221,8 +224,7 @@
   /* ---------- Shader diagonal en fotos (estilo Persona 5) ---------- */
   var MEMBER_ALT = "Integrante de Trend Hunters en las calles de Lima";
   function memberPhotos() {
-    return ["img-9616", "img-9518", "ismael", "img-9594", "img-0029", "img-0044-2", "img-9580",
-            "copia-de-img-9478", "img-9831", "img-9853"];
+    return ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"];   // orden fijo del ciclo
   }
   // opts.next(): devuelve {src, alt} de la siguiente foto del ciclo, o null si la foto no rota por sí sola
   function PhotoShader(img, opts) {
