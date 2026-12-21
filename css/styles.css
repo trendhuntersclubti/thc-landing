@@ -600,6 +600,9 @@ section[id] { scroll-margin-top: var(--header-h); }
 
 .cover-photo { background: var(--green-900); padding: 0; }
 .cover-photo img { width: 100%; height: 100%; max-width: 100%; max-height: none; object-fit: contain; filter: none; }
+.cover-photo { aspect-ratio: 4 / 5; }
+.cover-photo img { aspect-ratio: 4 / 5; height: auto; }
+.featured-media:has(.cover-photo) { max-width: 26rem; }
 
 /* =========================================================
    ESTILO PERSONA 5: hover de botones + transiciones entre áreas
