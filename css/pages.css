@@ -333,3 +333,15 @@
 .credits dd { margin: 0; padding: 0; text-indent: 0; }
 .project-card .cover-photo { display: block; aspect-ratio: 4 / 5; padding: 0; }
 .project-card .cover-photo img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center; }
+
+/* Detalle de proyecto: texto al lado de la imagen, sin fondo detrás */
+.project-head-grid { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; margin-top: 1rem; }
+.project-head-copy { min-width: 0; }
+.project-head-copy .project-lead { max-width: 40ch; }
+.project-cover .cover-photo { background: transparent; padding: 0; overflow: visible; aspect-ratio: auto; }
+.project-cover .cover-photo img { display: block; width: 100%; max-width: 26rem; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+  margin-inline: auto; border: 2px solid var(--ink); box-shadow: .6rem .6rem 0 var(--green-600); }
+@media (min-width: 900px) {
+  .project-head-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); }
+  .project-cover .cover-photo img { margin-inline: 0 0; margin-left: auto; }
+}
