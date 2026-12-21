@@ -298,14 +298,4 @@
 .logro > div:last-child { padding-inline: 1.25rem; }
 @media (min-width: 700px) { .logro > div:last-child { padding-block: 1.25rem; } }
 
-/* Perfiles buscados (convocatoria) */
-.roles { background: var(--green-900); color: var(--white); padding-block: clamp(3rem, 7vw, 5.5rem); }
-.roles-grid { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
-.roles-copy { display: grid; gap: 1rem; justify-items: start; max-width: 28rem; }
-.roles-copy .section-title { margin: 0; }
-.roles-cards { display: flex; flex-wrap: wrap; gap: clamp(1rem, 2.5vw, 1.75rem); }
-.roles-cards li { flex: 0 1 15rem; border: .3rem solid var(--white); box-shadow: .4rem .4rem 0 rgba(0,0,0,.4); transform: rotate(-1.5deg); }
-.roles-cards li:nth-child(even) { transform: rotate(1.5deg); }
-.roles-cards img { width: 100%; height: auto; }
-@media (min-width: 860px) { .roles-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); } .roles-cards { justify-content: flex-start; } }
-.roles .section-title { color: var(--lime); }
+
