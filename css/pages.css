@@ -316,3 +316,20 @@
 .credits { display: grid; gap: .6rem; margin: 1.6rem 0 1.4rem; font-size: var(--fs-sm); }
 .credits dt { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
 .credits dd { margin: 0; font-size: var(--fs-base); }
+
+/* Actividades: tarjetas iguales y fotos extra en fila */
+.pub-grid-act { align-items: stretch; }
+.pub-grid-act .pub-card { height: 100%; }
+@media (min-width: 560px) and (max-width: 979px) { .pub-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.act-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, 2vw, 1.25rem); margin-top: clamp(1.25rem, 3vw, 2rem); max-width: 40rem; }
+.act-photos li { max-width: none; flex: none; }
+.act-photos img { aspect-ratio: 4 / 3; }
+
+/* Proyectos: ritmo, créditos y portadas centradas */
+.project-data, .project-findings { padding-bottom: clamp(3.5rem, 8vw, 6rem); }
+.project-findings .findings { margin-bottom: 0; }
+.credits { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.1rem 2rem; max-width: 60rem; }
+.credits > div { display: grid; gap: .25rem; align-content: start; border-top: 2px solid var(--lime); padding-top: .6rem; }
+.credits dd { margin: 0; padding: 0; text-indent: 0; }
+.project-card .cover-photo { display: block; aspect-ratio: 4 / 5; padding: 0; }
+.project-card .cover-photo img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center; }
