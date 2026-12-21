@@ -3,6 +3,34 @@
   "use strict";
   document.documentElement.classList.add("js");
 
+  /* ---------- Hero: fotos de Lima que rotan al azar ---------- */
+  (function () {
+    var media = document.querySelector("[data-hero]");
+    if (!media) return;
+    var all = [1, 2, 3, 4], start = window.__heroStart || all[Math.floor(Math.random() * all.length)];
+    var rest = all.filter(function (n) { return n !== start; });
+    for (var i = rest.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = rest[i]; rest[i] = rest[k]; rest[k] = t; }
+    var order = [start].concat(rest), idx = 0;
+    var url = function (n) { return "assets/img/hero/" + n + ".webp"; };
+    function slide() { var d = document.createElement("div"); d.className = "hero-slide"; media.appendChild(d); return d; }
+    var front = slide(); front.style.backgroundImage = "url(" + url(order[0]) + ")"; front.classList.add("is-on");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var timer = setInterval(function () {
+      if (document.hidden) return;
+      idx = (idx + 1) % order.length;
+      var next = slide(), src = url(order[idx]), im = new Image();
+      im.onload = function () {
+        next.style.backgroundImage = "url(" + src + ")";
+        requestAnimationFrame(function () { next.classList.add("is-on"); });
+        var old = front; front = next;
+        setTimeout(function () { old.remove(); }, 1800);
+      };
+      im.onerror = function () { next.remove(); };
+      im.src = src;
+    }, 7000);
+    window.addEventListener("pagehide", function () { clearInterval(timer); });
+  })();
+
   /* ---------- Menú móvil ---------- */
   var toggle = document.querySelector(".nav-toggle");
   var menu = document.getElementById("menu");

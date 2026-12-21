@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>try{var h=document.documentElement,f=sessionStorage.getItem("p5"),n=performance.getEntriesByType("navigation")[0];if(f||(n&&n.type==="back_forward")){h.classList.add("p5-arrive");h.style.setProperty("--p5c",f&&sessionStorage.getItem("p5c")||"#1c5a43")}}catch(e){}</script>
+  <script>try{var hs=[1,2,3,4],hi=hs[Math.floor(Math.random()*hs.length)];window.__heroStart=hi;document.documentElement.style.setProperty("--hero-img","url(assets/img/hero/"+hi+".webp)");var l=document.createElement("link");l.rel="preload";l.as="image";l.href="assets/img/hero/"+hi+".webp";document.head.appendChild(l)}catch(e){}</script>
+  <link rel="icon" href="assets/logos/contorno.svg" type="image/svg+xml">
   <title>Trend Hunters USIL — La calle habla, nosotros la escuchamos</title>
   <meta name="description" content="Trend Hunters Club es un club estudiantil multidisciplinario de la USIL enfocado en potenciar el talento mediante el aprendizaje colaborativo.">
   <meta name="theme-color" content="#000000">
   <link rel="preload" href="assets/fonts/BDPlakatbau.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/NeulisNeue.otf" as="font" type="font/otf" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=f16f91aa">
+  <link rel="stylesheet" href="css/styles.css?v=bbe306fe">
 </head>
 <body data-page="index">
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -43,7 +45,7 @@
 
     <!-- ============ HERO ============ -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-media" aria-hidden="true"></div>
+      <div class="hero-media" aria-hidden="true" data-hero></div>
       <div class="container hero-inner">
         <h1 id="hero-title" class="quote">
           <span class="quote-mark" aria-hidden="true">“</span>
@@ -233,6 +235,6 @@
   </footer>
   <!--@/footer-->
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=eb6f5127"></script>
 </body>
 </html>
