@@ -493,6 +493,7 @@
         if (shk.t.length >= TURNS) {
           el.classList.add("is-holo", "is-holo-pop");
           el.style.removeProperty("--heat");
+          document.dispatchEvent(new CustomEvent("holo-card"));
           setTimeout(function () { el.classList.remove("is-holo-pop"); }, 900);
         }
       }
@@ -508,6 +509,59 @@
       el.addEventListener("pointercancel", release);
       el.addEventListener("lostpointercapture", release);
       el.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+    });
+  })();
+
+  /* ---------- Modo policromático: las 4 cartas holográficas transforman toda la página ---------- */
+  (function () {
+    var cards = document.querySelectorAll(".street li");
+    if (!cards.length) return;
+    var root = document.documentElement, veil = null, pill = null, raf = 0, calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var px = innerWidth / 2, py = innerHeight / 2;
+
+    function update() {
+      raf = 0;
+      if (!veil) return;
+      veil.style.setProperty("--px", px + "px");
+      veil.style.setProperty("--py", py + "px");
+      veil.style.setProperty("--vx", (px / innerWidth * 100).toFixed(1) + "%");
+      veil.style.setProperty("--vy", (py / innerHeight * 100).toFixed(1) + "%");
+      veil.style.setProperty("--sy", (-window.pageYOffset * 0.35).toFixed(1) + "px");
+    }
+    function queue() { if (!raf) raf = requestAnimationFrame(update); }
+    function onMove(ev) { px = ev.clientX; py = ev.clientY; queue(); }
+
+    function enter() {
+      if (root.classList.contains("holo-mode")) return;
+      root.classList.add("holo-mode");
+      var burst = document.createElement("div");
+      burst.className = "holo-burst"; burst.setAttribute("aria-hidden", "true");
+      document.body.appendChild(burst);
+      setTimeout(function () { if (burst.parentNode) burst.parentNode.removeChild(burst); }, 1500);
+      veil = document.createElement("div");
+      veil.className = "holo-veil"; veil.setAttribute("aria-hidden", "true");
+      document.body.appendChild(veil);
+      pill = document.createElement("button");
+      pill.type = "button"; pill.className = "holo-exit";
+      pill.innerHTML = "<span aria-hidden=\"true\">✦</span> Modo policromático · Salir";
+      pill.addEventListener("click", leave);
+      document.body.appendChild(pill);
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("scroll", queue, { passive: true });
+      queue();
+    }
+    function leave() {
+      root.classList.remove("holo-mode");
+      if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
+      if (pill && pill.parentNode) pill.parentNode.removeChild(pill);
+      veil = pill = null;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", queue);
+      Array.prototype.forEach.call(cards, function (c) { c.classList.remove("is-holo"); });
+    }
+    document.addEventListener("holo-card", function () {
+      var n = document.querySelectorAll(".street li.is-holo").length;
+      if (n === cards.length) setTimeout(enter, 450);
     });
   })();
 

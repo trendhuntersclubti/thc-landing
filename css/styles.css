@@ -807,3 +807,69 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 @keyframes holo-pop { 0% { filter: brightness(1); } 25% { filter: brightness(2.2) saturate(2); } 100% { filter: brightness(1); } }
 @media (prefers-reduced-motion: reduce) { .street li.is-holo-pop { animation: none; } }
 .street li.is-holo.is-held { box-shadow: .9rem 1.3rem 0 rgba(0,0,0,.22), 0 1.6rem 2.4rem rgba(0,0,0,.28), 0 0 1.8rem rgba(190,120,255,.5); }
+
+/* =========================================================
+   MODO POLICROMÁTICO (se activa al volver holográficas las 4 cartas)
+   ========================================================= */
+@property --holo-h { syntax: "<number>"; inherits: true; initial-value: 0; }
+html.holo-mode {
+  animation: holo-hue 18s linear infinite;
+  --h: calc(var(--holo-h) * 1deg);
+  --cream: hsl(var(--h) 80% 93%);
+  --paper: hsl(calc(var(--h) + 40deg) 80% 94%);
+  --green-900: hsl(calc(var(--h) + 220deg) 65% 16%);
+  --green-800: hsl(calc(var(--h) + 200deg) 65% 22%);
+  --green-600: hsl(calc(var(--h) + 175deg) 62% 34%);
+  --lime: hsl(calc(var(--h) + 55deg) 100% 60%);
+  --lime-soft: hsl(calc(var(--h) + 55deg) 100% 60%);
+  --black: hsl(calc(var(--h) + 250deg) 55% 7%);
+}
+@keyframes holo-hue { to { --holo-h: 360; } }
+html.holo-mode .site-header {
+  background: linear-gradient(100deg, hsl(var(--h) 95% 24%), hsl(calc(var(--h) + 70deg) 95% 32%), hsl(calc(var(--h) + 140deg) 95% 24%), hsl(calc(var(--h) + 220deg) 95% 32%), hsl(var(--h) 95% 24%)) 0 0 / 300% 100%;
+  animation: holo-bar 9s linear infinite; border-bottom-color: rgba(255,255,255,.35);
+  box-shadow: 0 .3rem 1.4rem hsl(var(--h) 90% 50% / .45);
+}
+@keyframes holo-bar { to { background-position: -300% 0; } }
+html.holo-mode .join-band { background: hsl(calc(var(--h) + 250deg) 45% 10%); }
+html.holo-mode .site-footer { background: hsl(calc(var(--h) + 250deg) 55% 5%); }
+html.holo-mode .brand img { filter: hue-rotate(calc(var(--h) * -1)) drop-shadow(0 0 .5rem hsl(var(--h) 100% 60% / .8)); }
+html.holo-mode .display-xl, html.holo-mode .club-title, html.holo-mode .display-lg {
+  text-shadow: .04em .04em 0 hsl(calc(var(--h) + 120deg) 100% 60% / .55), -.03em -.03em 0 hsl(calc(var(--h) + 240deg) 100% 60% / .45);
+}
+/* velo reflectante: brillo que sigue al cursor + foil que se desplaza con el scroll */
+.holo-veil {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; mix-blend-mode: overlay; opacity: .6;
+  --px: 50vw; --py: 50vh; --vx: 50%; --vy: 50%; --sy: 0px;
+  background:
+    radial-gradient(circle 26rem at var(--px) var(--py), rgba(255,255,255,.95) 0, rgba(255,255,255,.3) 40%, transparent 70%),
+    linear-gradient(115deg, transparent 20%, rgba(255,60,200,.7) 32%, rgba(255,230,60,.7) 42%, rgba(60,255,200,.7) 52%, rgba(70,140,255,.7) 62%, transparent 76%) var(--vx) var(--sy) / 260% 260%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .013' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.7 0 0 0 -.3 0 1.7 0 0 -.3 0 0 1.7 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") var(--vx) var(--sy) / 90rem 90rem;
+}
+.holo-veil::after {
+  content: ""; position: absolute; inset: 0; mix-blend-mode: color-dodge; opacity: .35;
+  background:
+    radial-gradient(circle at 18% 28%, #fff 0 1px, transparent 2.4px) calc(var(--vx) * .4) var(--sy) / 41px 41px,
+    radial-gradient(circle at 72% 64%, #fff 0 1.3px, transparent 2.8px) calc(var(--vx) * -.6) calc(var(--sy) * 1.4) / 67px 67px;
+}
+.holo-burst { position: fixed; inset: 0; z-index: 500; pointer-events: none; overflow: hidden; }
+.holo-burst::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 220%;
+  background: linear-gradient(90deg, transparent 0 18%, #ff3da8 18% 30%, #ffb000 30% 42%, #e5f000 42% 54%, #22e6a8 54% 66%, #26b7ff 66% 78%, #9b5cff 78% 90%, transparent 90%);
+  transform: translateX(-100%) skewX(-18deg); animation: holo-burst 1.15s cubic-bezier(.7, 0, .25, 1) both;
+}
+@keyframes holo-burst { to { transform: translateX(100%) skewX(-18deg); } }
+.holo-exit {
+  position: fixed; right: clamp(.8rem, 2vw, 1.6rem); bottom: clamp(.8rem, 2vw, 1.6rem); z-index: 90; cursor: pointer;
+  font: 700 .72rem/1 var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--ink);
+  background: linear-gradient(100deg, #ff7ac6, #ffe066, #7dffd0, #7ac8ff, #c4a3ff, #ff7ac6) 0 0 / 300% 100%;
+  border: 2px solid var(--ink); padding: .75rem 1.1rem; box-shadow: .25rem .25rem 0 rgba(0,0,0,.6);
+  transform: rotate(-2deg); animation: holo-bar 6s linear infinite, holo-pill-in .6s .8s cubic-bezier(.2,1.5,.4,1) both;
+}
+.holo-exit:hover { transform: rotate(-2deg) scale(1.06); }
+@keyframes holo-pill-in { from { opacity: 0; translate: 0 2rem; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html.holo-mode, html.holo-mode .site-header, .holo-burst::before, .holo-exit { animation: none; }
+  html.holo-mode { --holo-h: 200; }
+  .holo-burst { display: none; }
+}
