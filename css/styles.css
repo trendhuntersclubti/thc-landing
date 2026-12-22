@@ -750,7 +750,7 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 .street li img { -webkit-user-drag: none; pointer-events: none; }
 
 /* ---------- Tarjeta de área: se voltea y muestra un mensaje ---------- */
-.area-photo[data-flip] { cursor: pointer; perspective: 1400px; -webkit-tap-highlight-color: transparent; outline-offset: 6px; }
+.area-photo[data-flip] { cursor: default; perspective: 1400px; -webkit-tap-highlight-color: transparent; outline-offset: 6px; }
 .area-photo[data-flip] .ph-team, .area-quip { backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .75s cubic-bezier(.3, 1.35, .5, 1); }
 .area-photo.is-flipped .ph-team { transform: rotate(1deg) rotateY(180deg); }
 .area-quip {
@@ -763,13 +763,6 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 .quip-tag { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: var(--ink); color: var(--lime); padding: .25rem .6rem; }
 .quip-text { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; font-size: clamp(1.15rem, .8rem + 1.7vw, 1.9rem); line-height: 1.15; text-transform: uppercase; max-width: 18ch; overflow-wrap: break-word; }
 .quip-hint { font-size: .7rem; font-weight: 600; opacity: .65; }
-.flip-hint {
-  position: absolute; z-index: 4; right: 1.9rem; bottom: 1.9rem; background: var(--lime); color: var(--ink);
-  font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .35rem .7rem;
-  transform: rotate(-3deg); box-shadow: .18rem .18rem 0 rgba(0,0,0,.4); transition: opacity .3s, transform .3s; pointer-events: none;
-}
-.area-photo[data-flip]:hover .flip-hint { transform: rotate(-3deg) scale(1.08); }
-.area-photo.is-flipped .flip-hint { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .area-photo[data-flip] .ph-team, .area-quip { transition: none; } }
 
 .area-photo[data-flip]:focus { outline: none; }
@@ -790,9 +783,7 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
   z-index: 7; mix-blend-mode: color-dodge;
   background:
     radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.95) 0, rgba(255,255,255,.35) 14%, transparent 38%),
-    linear-gradient(calc(var(--ha) * 1deg + 105deg), transparent 30%, rgba(255,60,200,.55) 40%, rgba(255,230,60,.55) 47%, rgba(60,255,200,.55) 54%, rgba(70,140,255,.55) 61%, transparent 71%),
-    radial-gradient(circle at 18% 28%, #fff 0 1px, transparent 2.2px) calc(var(--mx) * .35) calc(var(--my) * .35) / 23px 23px,
-    radial-gradient(circle at 72% 64%, #fff 0 1.2px, transparent 2.6px) calc(var(--mx) * -.5) calc(var(--my) * .5) / 37px 37px;
+    linear-gradient(calc(var(--ha) * 1deg + 105deg), transparent 30%, rgba(255,60,200,.55) 40%, rgba(255,230,60,.55) 47%, rgba(60,255,200,.55) 54%, rgba(70,140,255,.55) 61%, transparent 71%);
   opacity: calc(var(--heat) * .2);
 }
 .street li.is-holo {
@@ -815,8 +806,8 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 html.holo-mode {
   animation: holo-hue 18s linear infinite;
   --h: calc(var(--holo-h) * 1deg);
-  --cream: hsl(var(--h) 80% 93%);
-  --paper: hsl(calc(var(--h) + 40deg) 80% 94%);
+  --cream: hsl(var(--h) 55% 92%);
+  --paper: hsl(calc(var(--h) + 40deg) 55% 93%);
   --green-900: hsl(calc(var(--h) + 220deg) 65% 16%);
   --green-800: hsl(calc(var(--h) + 200deg) 65% 22%);
   --green-600: hsl(calc(var(--h) + 175deg) 62% 34%);
@@ -839,18 +830,15 @@ html.holo-mode .display-xl, html.holo-mode .club-title, html.holo-mode .display-
 }
 /* velo reflectante: brillo que sigue al cursor + foil que se desplaza con el scroll */
 .holo-veil {
-  position: fixed; inset: 0; z-index: 60; pointer-events: none; mix-blend-mode: overlay; opacity: .6;
-  --px: 50vw; --py: 50vh; --vx: 50%; --vy: 50%; --sy: 0px;
-  background:
-    radial-gradient(circle 26rem at var(--px) var(--py), rgba(255,255,255,.95) 0, rgba(255,255,255,.3) 40%, transparent 70%),
-    linear-gradient(115deg, transparent 20%, rgba(255,60,200,.7) 32%, rgba(255,230,60,.7) 42%, rgba(60,255,200,.7) 52%, rgba(70,140,255,.7) 62%, transparent 76%) var(--vx) var(--sy) / 260% 260%,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .013' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.7 0 0 0 -.3 0 1.7 0 0 -.3 0 0 1.7 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") var(--vx) var(--sy) / 90rem 90rem;
-}
-.holo-veil::after {
-  content: ""; position: absolute; inset: 0; mix-blend-mode: color-dodge; opacity: .35;
-  background:
-    radial-gradient(circle at 18% 28%, #fff 0 1px, transparent 2.4px) calc(var(--vx) * .4) var(--sy) / 41px 41px,
-    radial-gradient(circle at 72% 64%, #fff 0 1.3px, transparent 2.8px) calc(var(--vx) * -.6) calc(var(--sy) * 1.4) / 67px 67px;
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; mix-blend-mode: soft-light; opacity: .5;
+  --px: 50vw; --py: 50vh; --vx: 50%; --vy: 50%; --sp: 50%;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(circle 26rem at var(--px) var(--py), rgba(255,255,255,.9) 0, rgba(255,255,255,.25) 40%, transparent 70%),
+    linear-gradient(115deg, transparent 20%, rgba(255,60,200,.6) 32%, rgba(255,230,60,.6) 42%, rgba(60,255,200,.6) 52%, rgba(70,140,255,.6) 62%, transparent 76%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .005' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='1.5 0 0 0 -.2 0 1.5 0 0 -.2 0 0 1.5 0 -.2 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 240% 240%, 180% 180%;
+  background-position: 0 0, var(--vx) var(--sp), var(--vx) var(--sp);
 }
 .holo-burst { position: fixed; inset: 0; z-index: 500; pointer-events: none; overflow: hidden; }
 .holo-burst::before {
@@ -873,3 +861,5 @@ html.holo-mode .display-xl, html.holo-mode .club-title, html.holo-mode .display-
   html.holo-mode { --holo-h: 200; }
   .holo-burst { display: none; }
 }
+html.holo-mode .pubs-links a:hover, html.holo-mode .pubs-links a:focus-visible { color: #fff; }
+html.holo-mode .pubs-links a::before { background: hsl(calc(var(--h) + 250deg) 60% 11%); }

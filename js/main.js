@@ -526,7 +526,8 @@
       veil.style.setProperty("--py", py + "px");
       veil.style.setProperty("--vx", (px / innerWidth * 100).toFixed(1) + "%");
       veil.style.setProperty("--vy", (py / innerHeight * 100).toFixed(1) + "%");
-      veil.style.setProperty("--sy", (-window.pageYOffset * 0.35).toFixed(1) + "px");
+      var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      veil.style.setProperty("--sp", (window.pageYOffset / max * 100).toFixed(1) + "%");
     }
     function queue() { if (!raf) raf = requestAnimationFrame(update); }
     function onMove(ev) { px = ev.clientX; py = ev.clientY; queue(); }
