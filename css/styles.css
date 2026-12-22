@@ -709,12 +709,13 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
   background: rgba(5,5,5,.62); animation: cp-fade .3s ease both; overflow: hidden;
 }
 .closed-pop.is-out { animation: cp-fade .4s ease reverse both; }
+.closed-pop.is-out .closed-band { animation: cp-exit .4s cubic-bezier(.6,0,.9,.4) both; }
 .closed-band {
   position: relative; width: min(94vw, 60rem); padding: clamp(1.4rem, 4vw, 2.6rem) clamp(1.2rem, 4vw, 3rem);
   background: var(--lime); color: var(--ink); text-align: center;
   border: 3px solid var(--ink); box-shadow: .6rem .6rem 0 var(--green-600);
   clip-path: polygon(0 8%, 100% 0, 100% 92%, 0 100%);
-  transform: rotate(-3deg); animation: cp-slide .55s cubic-bezier(.2,.9,.2,1) both;
+  transform: rotate(-3deg); animation: cp-slide .35s cubic-bezier(.2,.9,.2,1) both;
 }
 .closed-band p {
   font-family: var(--font-brand); font-size: clamp(1.8rem, 1rem + 4.2vw, 4rem); line-height: 1.05;
@@ -723,19 +724,20 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 .cw { display: inline-block; white-space: nowrap; }
 .cl {
   display: inline-block; opacity: 0;
-  animation: cp-letter .5s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(.35s + var(--i) * 38ms);
+  animation: cp-letter .28s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(.18s + var(--i) * 14ms);
 }
 .closed-sub {
   display: block; margin-top: 1rem; font-size: var(--fs-sm); font-weight: 600; opacity: 0;
-  animation: cp-fade .5s ease 2s both;
+  animation: cp-fade .3s ease .9s both;
 }
 @keyframes cp-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cp-slide { from { transform: translateX(-110vw) rotate(-3deg) skewX(-14deg); } to { transform: translateX(0) rotate(-3deg); } }
+@keyframes cp-exit { from { transform: translateX(0) rotate(-3deg); } to { transform: translateX(120vw) rotate(-3deg) skewX(-14deg); } }
 @keyframes cp-letter {
   0% { opacity: 0; transform: translateY(1.1em) rotate(12deg) scale(.5); }
   100% { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .closed-band, .cl, .closed-pop, .closed-sub { animation: none; opacity: 1; }
-  .closed-band { transform: rotate(-3deg); }
+  .closed-band, .closed-pop.is-out .closed-band { transform: rotate(-3deg); animation: none; }
 }
