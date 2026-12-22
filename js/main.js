@@ -532,37 +532,48 @@
     function queue() { if (!raf) raf = requestAnimationFrame(update); }
     function onMove(ev) { px = ev.clientX; py = ev.clientY; queue(); }
 
-    function enter() {
-      if (root.classList.contains("holo-mode")) return;
-      root.classList.add("holo-mode");
+    var busy = false;
+    // barrido multicolor: el cambio de la página ocurre cuando la barra ya cubre la pantalla
+    function sweep(midpoint) {
+      busy = true;
       var burst = document.createElement("div");
       burst.className = "holo-burst"; burst.setAttribute("aria-hidden", "true");
       document.body.appendChild(burst);
-      setTimeout(function () { if (burst.parentNode) burst.parentNode.removeChild(burst); }, 1500);
-      veil = document.createElement("div");
-      veil.className = "holo-veil"; veil.setAttribute("aria-hidden", "true");
-      document.body.appendChild(veil);
-      pill = document.createElement("button");
-      pill.type = "button"; pill.className = "holo-exit";
-      pill.innerHTML = "<span aria-hidden=\"true\">✦</span> Modo policromático · Salir";
-      pill.addEventListener("click", leave);
-      document.body.appendChild(pill);
-      window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("scroll", queue, { passive: true });
-      queue();
+      setTimeout(midpoint, calm ? 0 : 600);
+      setTimeout(function () { if (burst.parentNode) burst.parentNode.removeChild(burst); busy = false; }, 1300);
+    }
+    function enter() {
+      if (busy || root.classList.contains("holo-mode")) return;
+      sweep(function () {
+        root.classList.add("holo-mode");
+        veil = document.createElement("div");
+        veil.className = "holo-veil"; veil.setAttribute("aria-hidden", "true");
+        document.body.appendChild(veil);
+        pill = document.createElement("button");
+        pill.type = "button"; pill.className = "holo-exit";
+        pill.innerHTML = "<span aria-hidden=\"true\">✦</span> Modo policromático · Salir";
+        pill.addEventListener("click", leave);
+        document.body.appendChild(pill);
+        window.addEventListener("pointermove", onMove, { passive: true });
+        window.addEventListener("scroll", queue, { passive: true });
+        queue();
+      });
     }
     function leave() {
-      root.classList.remove("holo-mode");
-      if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
-      if (pill && pill.parentNode) pill.parentNode.removeChild(pill);
-      veil = pill = null;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", queue);
-      Array.prototype.forEach.call(cards, function (c) { c.classList.remove("is-holo"); });
+      if (busy) return;
+      sweep(function () {
+        root.classList.remove("holo-mode");
+        if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
+        if (pill && pill.parentNode) pill.parentNode.removeChild(pill);
+        veil = pill = null;
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("scroll", queue);
+        Array.prototype.forEach.call(cards, function (c) { c.classList.remove("is-holo"); });
+      });
     }
     document.addEventListener("holo-card", function () {
       var n = document.querySelectorAll(".street li.is-holo").length;
-      if (n === cards.length) setTimeout(enter, 450);
+      if (n === cards.length) setTimeout(enter, 350);
     });
   })();
 
