@@ -11,7 +11,7 @@
   <link rel="preload" href="../assets/fonts/Unbounded.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/NeulisNeue.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="../css/styles.css?v=6c780548">
-  <link rel="stylesheet" href="../css/pages.css?v=9f1c9175">
+  <link rel="stylesheet" href="../css/pages.css?v=58fb2dd0">
 </head>
 <body data-page="proyectos">
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -34,7 +34,6 @@
           <li><a href="../index.html#areas">Áreas</a></li>
           <li><a href="../proyectos.html" aria-current="page">Proyectos</a></li>
           <li><a href="../publicaciones.html">Publicaciones</a></li>
-          <li><a href="#unete">Únete</a></li>
         </ul>
       </nav>
     </div>
@@ -96,26 +95,17 @@
         </div>
       </section>
 
-      <section class="next-project">
-        <div class="container">
-          <a class="btn btn-lime btn-bar" href="salud-mental.html">Siguiente proyecto: Salud mental <span aria-hidden="true">↗</span></a>
+      <nav class="next-project" aria-label="Más proyectos">
+        <div class="container next-project-inner">
+          <a class="np-btn np-back" href="../proyectos.html"><span aria-hidden="true">←</span> Volver a proyectos</a>
+          <a class="np-btn np-next" href="salud-mental.html"><span class="np-label">Siguiente proyecto</span><span class="np-title">Salud mental</span><span class="np-arrow" aria-hidden="true">↗</span></a>
         </div>
-      </section>
+      </nav>
     </article>
   </main>
 
   <!--@band-->
-  <section class="join-band" id="unete" aria-labelledby="band-title">
-    <div class="container join-band-inner">
-      <h2 id="band-title" class="band-title">Únete al club</h2>
-      <svg class="band-arrow" viewBox="0 0 300 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 34C40 58 84 72 122 64c46-10 36-56 6-50-30 6-14 52 48 44 40-5 74-14 114-14M262 26l30 18-28 14"/>
-      </svg>
-      <a class="btn-unirse" href="#">Unirse
-        <svg class="spark" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.4 22 9.6 5M14 26 27 13M18 33.6 36 30.5"/></svg>
-      </a>
-    </div>
-  </section>
+  
   <!--@/band-->
 
   <!--@footer-->
