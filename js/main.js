@@ -375,6 +375,62 @@
     setTimeout(function () { window.location.href = link.href; }, 640);
   });
 
+  /* ---------- "Unirse": convocatoria cerrada ---------- */
+  (function () {
+    var MSG = "Lo siento, ahora no estamos aceptando miembros :(";
+    var box = null, timer = null, lastBtn = null;
+    function close() {
+      if (!box) return;
+      clearTimeout(timer);
+      var b = box; box = null;
+      b.classList.add("is-out");
+      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 450);
+      if (lastBtn) lastBtn.focus({ preventScroll: true });
+    }
+    function open(btn) {
+      if (box) return;
+      lastBtn = btn;
+      box = document.createElement("div");
+      box.className = "closed-pop";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-label", MSG);
+      var band = document.createElement("div");
+      band.className = "closed-band";
+      var p = document.createElement("p");
+      p.setAttribute("aria-hidden", "true");
+      var n = 0;
+      MSG.split(" ").forEach(function (w, wi, arr) {
+        var word = document.createElement("span");
+        word.className = "cw";
+        w.split("").forEach(function (ch) {
+          var s = document.createElement("span");
+          s.className = "cl"; s.textContent = ch;
+          s.style.setProperty("--i", n++);
+          word.appendChild(s);
+        });
+        p.appendChild(word);
+        if (wi < arr.length - 1) p.appendChild(document.createTextNode(" "));
+      });
+      band.appendChild(p);
+      var sub = document.createElement("span");
+      sub.className = "closed-sub"; sub.textContent = "Toca para cerrar";
+      band.appendChild(sub);
+      var sr = document.createElement("span");
+      sr.className = "sr-only"; sr.textContent = MSG;
+      box.appendChild(band); box.appendChild(sr);
+      box.addEventListener("click", close);
+      document.body.appendChild(box);
+      timer = setTimeout(close, 4200);
+    }
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest(".btn-unirse, .btn-sticker[href='#']");
+      if (!a) return;
+      ev.preventDefault();
+      open(a);
+    });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") close(); });
+  })();
+
   /* ---------- Año del footer ---------- */
   var y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
