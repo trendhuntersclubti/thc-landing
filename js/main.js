@@ -375,6 +375,80 @@
     setTimeout(function () { window.location.href = link.href; }, 640);
   });
 
+  /* ---------- Fotos del Index: agarrar y soltar como cartas de Balatro ---------- */
+  (function () {
+    var cards = document.querySelectorAll(".street li");
+    if (!cards.length || !window.requestAnimationFrame) return;
+    var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var K = 230, C = calm ? 2 * Math.sqrt(230) : 13;   // resorte: subamortiguado = rebote al soltar
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    Array.prototype.forEach.call(cards, function (el) {
+      var base = parseFloat(el.style.getPropertyValue("--r")) || 0;
+      var s = { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sc: 1, vsc: 0 };
+      var held = false, raf = 0, last = 0, tx = 0, ty = 0, ox = 0, oy = 0, pid = null, px = 0, lastMove = 0;
+      Array.prototype.forEach.call(el.querySelectorAll("img"), function (im) { im.draggable = false; });
+
+      function paint() {
+        el.style.transform = "translate(" + s.x.toFixed(2) + "px," + s.y.toFixed(2) + "px) rotate(" + (base + s.r).toFixed(3) + "deg) scale(" + s.sc.toFixed(4) + ")";
+      }
+      function frame(now) {
+        var dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+        if (held) {
+          var px0 = s.x;
+          s.x += (tx - s.x) * Math.min(1, dt * 22);
+          s.y += (ty - s.y) * Math.min(1, dt * 22);
+          s.vx = (s.x - px0) / Math.max(dt, 0.001);
+          var tr = clamp(s.vx * 0.022, -16, 16);          // se inclina hacia donde la arrastras
+          s.r += (tr - s.r) * Math.min(1, dt * 12);
+          s.sc += (1.1 - s.sc) * Math.min(1, dt * 14);
+        } else {
+          // resortes independientes para posición, giro y escala
+          var ax = -K * s.x - C * s.vx, ay = -K * s.y - C * s.vy;
+          s.vx += ax * dt; s.vy += ay * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+          var ar = -K * 1.4 * s.r - (C * .8) * s.vr;
+          s.vr += ar * dt; s.r += s.vr * dt;
+          var as = -K * (s.sc - 1) - C * s.vsc;
+          s.vsc += as * dt; s.sc += s.vsc * dt;
+          var rest = Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) * .05 + Math.abs(s.vy) * .05 + Math.abs(s.r) + Math.abs(s.vr) * .05 + Math.abs(s.sc - 1) * 10 + Math.abs(s.vsc) * .1;
+          if (rest < 0.05) {
+            s.x = s.y = s.vx = s.vy = s.r = s.vr = s.vsc = 0; s.sc = 1;
+            el.style.transform = ""; el.classList.remove("is-flying"); raf = 0; return;
+          }
+        }
+        paint();
+        raf = requestAnimationFrame(frame);
+      }
+      function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
+      el.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== undefined && ev.button !== 0) return;
+        held = true; pid = ev.pointerId;
+        try { el.setPointerCapture(pid); } catch (er) {}
+        ox = ev.clientX - s.x; oy = ev.clientY - s.y;
+        tx = s.x; ty = s.y; s.vx = s.vy = 0;
+        el.classList.add("is-held", "is-flying");
+        run();
+      });
+      el.addEventListener("pointermove", function (ev) {
+        if (!held || ev.pointerId !== pid) return;
+        tx = ev.clientX - ox; ty = ev.clientY - oy;
+      });
+      function release(ev) {
+        if (!held || (ev && ev.pointerId !== pid)) return;
+        held = false; el.classList.remove("is-held");
+        // el giro actual se convierte en impulso: rebota al volver
+        s.vr = s.r * -2 + clamp(s.vx * 0.01, -30, 30);
+        s.vy = 0; s.vsc = 8;
+        run();
+      }
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      el.addEventListener("lostpointercapture", release);
+      el.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+    });
+  })();
+
   /* ---------- "Unirse": convocatoria cerrada ---------- */
   (function () {
     var MSG = "Lo siento, ahora no estamos aceptando miembros :(";

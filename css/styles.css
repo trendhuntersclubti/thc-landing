@@ -742,3 +742,9 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
   .closed-band, .cl, .closed-pop, .closed-sub { animation: none; opacity: 1; }
   .closed-band, .closed-pop.is-out .closed-band { transform: rotate(-3deg); animation: none; }
 }
+
+/* ---------- Fotos arrastrables (estilo cartas de Balatro) ---------- */
+.street li { position: relative; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
+.street li.is-flying { z-index: 30; }
+.street li.is-held { cursor: grabbing; box-shadow: .9rem 1.3rem 0 rgba(0,0,0,.22), 0 1.6rem 2.4rem rgba(0,0,0,.28); }
+.street li img { -webkit-user-drag: none; pointer-events: none; }
