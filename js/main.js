@@ -395,41 +395,64 @@
     if (!cards.length || !window.requestAnimationFrame) return;
     var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var K = 230, C = calm ? 2 * Math.sqrt(230) : 13;   // resorte: subamortiguado = rebote al soltar
+    var TURNS = 14, WINDOW = 4000, AMP = 40;           // agitar: 14 cambios de sentido (>40 px) en 4 s
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
     Array.prototype.forEach.call(cards, function (el) {
       var base = parseFloat(el.style.getPropertyValue("--r")) || 0;
-      var s = { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sc: 1, vsc: 0 };
-      var held = false, raf = 0, last = 0, tx = 0, ty = 0, ox = 0, oy = 0, cx = 0, cy = 0, pid = null;
+      var s = { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sc: 1, vsc: 0, tx: 0, ty: 0 };
+      var held = false, hov = false, raf = 0, last = 0, tx = 0, ty = 0, ox = 0, oy = 0, cx = 0, cy = 0, pid = null;
+      var hp = { x: .5, y: .5 };
       var shk = { x: { dir: 0, ext: 0 }, y: { dir: 0, ext: 0 }, t: [] };
       Array.prototype.forEach.call(el.querySelectorAll("img"), function (im) { im.draggable = false; });
 
       function paint() {
-        el.style.transform = "translate(" + s.x.toFixed(2) + "px," + s.y.toFixed(2) + "px) rotate(" + (base + s.r).toFixed(3) + "deg) scale(" + s.sc.toFixed(4) + ")";
+        el.style.transform = "perspective(900px) translate(" + s.x.toFixed(2) + "px," + s.y.toFixed(2) + "px) rotate(" + (base + s.r).toFixed(3) +
+          "deg) rotateX(" + s.tx.toFixed(2) + "deg) rotateY(" + s.ty.toFixed(2) + "deg) scale(" + s.sc.toFixed(4) + ")";
+        if (el.classList.contains("is-holo")) {
+          // el reflejo depende de la inclinación: se mueve al mover la carta
+          var gx = clamp(.5 + s.ty / 36 + s.r / 70, -.2, 1.2), gy = clamp(.5 - s.tx / 36, -.2, 1.2);
+          el.style.setProperty("--mx", (gx * 100).toFixed(1) + "%");
+          el.style.setProperty("--my", (gy * 100).toFixed(1) + "%");
+          el.style.setProperty("--ha", (gx * 260 + gy * 140 + s.r * 6).toFixed(1));
+        }
       }
       function frame(now) {
         var dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+        var ttx = 0, tty = 0;
         if (held) {
           // coordenadas de página: si haces scroll con la carta agarrada, sigue al cursor
           tx = cx + window.pageXOffset - ox; ty = cy + window.pageYOffset - oy;
-          var px0 = s.x;
+          var px0 = s.x, py0 = s.y;
           s.x += (tx - s.x) * Math.min(1, dt * 22);
           s.y += (ty - s.y) * Math.min(1, dt * 22);
           s.vx = (s.x - px0) / Math.max(dt, 0.001);
+          s.vy = (s.y - py0) / Math.max(dt, 0.001);
           var tr = clamp(s.vx * 0.022, -16, 16);          // se inclina hacia donde la arrastras
           s.r += (tr - s.r) * Math.min(1, dt * 12);
           s.sc += (1.1 - s.sc) * Math.min(1, dt * 14);
+          tty = clamp(s.vx * 0.012, -18, 18); ttx = clamp(-s.vy * 0.012, -18, 18);
+          // progreso del agitado
+          var now2 = performance.now();
+          while (shk.t.length && now2 - shk.t[0] > WINDOW) shk.t.shift();
+          if (!el.classList.contains("is-holo")) el.style.setProperty("--heat", Math.min(1, shk.t.length / TURNS).toFixed(2));
         } else {
-          // resortes independientes para posición, giro y escala
           var ax = -K * s.x - C * s.vx, ay = -K * s.y - C * s.vy;
           s.vx += ax * dt; s.vy += ay * dt; s.x += s.vx * dt; s.y += s.vy * dt;
           var ar = -K * 1.4 * s.r - (C * .8) * s.vr;
           s.vr += ar * dt; s.r += s.vr * dt;
           var as = -K * (s.sc - 1) - C * s.vsc;
           s.vsc += as * dt; s.sc += s.vsc * dt;
-          var rest = Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) * .05 + Math.abs(s.vy) * .05 + Math.abs(s.r) + Math.abs(s.vr) * .05 + Math.abs(s.sc - 1) * 10 + Math.abs(s.vsc) * .1;
+          if (hov) { tty = (hp.x - .5) * 24; ttx = -(hp.y - .5) * 24; }   // inclinación hacia el cursor
+        }
+        s.tx += (ttx - s.tx) * Math.min(1, dt * 10);
+        s.ty += (tty - s.ty) * Math.min(1, dt * 10);
+        if (!held && !hov) {
+          var rest = Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) * .05 + Math.abs(s.vy) * .05 + Math.abs(s.r) + Math.abs(s.vr) * .05 +
+            Math.abs(s.sc - 1) * 10 + Math.abs(s.vsc) * .1 + Math.abs(s.tx) + Math.abs(s.ty);
           if (rest < 0.05) {
-            s.x = s.y = s.vx = s.vy = s.r = s.vr = s.vsc = 0; s.sc = 1;
+            s.x = s.y = s.vx = s.vy = s.r = s.vr = s.vsc = s.tx = s.ty = 0; s.sc = 1;
+            paint();
             el.style.transform = ""; el.classList.remove("is-flying"); raf = 0; return;
           }
         }
@@ -438,6 +461,8 @@
       }
       function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 
+      el.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") { hov = true; run(); } });
+      el.addEventListener("pointerleave", function () { hov = false; });
       el.addEventListener("pointerdown", function (ev) {
         if (ev.button !== undefined && ev.button !== 0) return;
         held = true; pid = ev.pointerId;
@@ -450,6 +475,8 @@
         run();
       });
       el.addEventListener("pointermove", function (ev) {
+        var r = el.getBoundingClientRect();
+        hp.x = clamp((ev.clientX - r.left) / r.width, 0, 1); hp.y = clamp((ev.clientY - r.top) / r.height, 0, 1);
         if (!held || ev.pointerId !== pid) return;
         cx = ev.clientX; cy = ev.clientY;
         shake(shk.x, cx); shake(shk.y, cy);
@@ -458,22 +485,21 @@
       function shake(a, v) {
         if (el.classList.contains("is-holo")) return;
         if (!a.dir) { a.dir = 1; a.ext = v; return; }
-        if (a.dir === 1) { if (v > a.ext) a.ext = v; else if (a.ext - v > 28) { a.dir = -1; a.ext = v; turn(); } }
-        else { if (v < a.ext) a.ext = v; else if (v - a.ext > 28) { a.dir = 1; a.ext = v; turn(); } }
+        if (a.dir === 1) { if (v > a.ext) a.ext = v; else if (a.ext - v > AMP) { a.dir = -1; a.ext = v; turn(); } }
+        else { if (v < a.ext) a.ext = v; else if (v - a.ext > AMP) { a.dir = 1; a.ext = v; turn(); } }
       }
       function turn() {
-        var now = performance.now();
-        shk.t.push(now);
-        while (shk.t.length && now - shk.t[0] > 1400) shk.t.shift();
-        if (shk.t.length >= 6) {
+        shk.t.push(performance.now());
+        if (shk.t.length >= TURNS) {
           el.classList.add("is-holo", "is-holo-pop");
+          el.style.removeProperty("--heat");
           setTimeout(function () { el.classList.remove("is-holo-pop"); }, 900);
         }
       }
       function release(ev) {
         if (!held || (ev && ev.pointerId !== pid)) return;
         held = false; el.classList.remove("is-held");
-        // el giro actual se convierte en impulso: rebota al volver
+        if (!el.classList.contains("is-holo")) el.style.removeProperty("--heat");
         s.vr = s.r * -2 + clamp(s.vx * 0.01, -30, 30);
         s.vy = 0; s.vsc = 8;
         run();
