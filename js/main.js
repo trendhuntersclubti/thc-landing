@@ -83,19 +83,19 @@
   /* ---------- Áreas + miniaturas (solo Index) ---------- */
   if (document.getElementById("area-panel")) {
     var AREAS = [
-      { id: "investigacion", num: "Área 01", name: "Investigación e Insights", color: "#6a5bd0",
+      { id: "investigacion", quip: "Tenemos 47 pestañas abiertas. Todas son «investigación».", num: "Área 01", name: "Investigación e Insights", color: "#6a5bd0",
         desc: "Salimos a mirar, preguntamos y analizamos datos para convertir lo que pasa en la calle en hallazgos claros.",
         href: "areas/investigacion-e-insights.html", photo: "investigacion", icon: "eye" },
-      { id: "ti", num: "Área 02", name: "T.I.", color: "#4f83cc",
+      { id: "ti", quip: "En mi compu sí funcionaba.", num: "Área 02", name: "T.I.", color: "#4f83cc",
         desc: "Construimos y cuidamos las herramientas digitales del club: la web, los formularios y todo lo que funciona detrás.",
         href: "areas/ti.html", photo: "ti", icon: "gear" },
-      { id: "media", num: "Área 03", name: "Media Audiovisual", color: "#f0502f",
+      { id: "media", quip: "«Una toma más y ya». (Fueron 40 tomas más.)", num: "Área 03", name: "Media Audiovisual", color: "#f0502f",
         desc: "Contamos lo que encontramos en foto y video: piezas, reels y cobertura de cada actividad del club.",
         href: "areas/media-audiovisual.html", photo: "media-audiovisual", icon: "camera" },
-      { id: "arte", num: "Área 04", name: "Arte Digital", color: "#ff1f8e",
+      { id: "arte", quip: "Ctrl + Z: nuestro mejor amigo y terapeuta.", num: "Área 04", name: "Arte Digital", color: "#ff1f8e",
         desc: "Lettering, ilustración y diseño: le damos forma visual a la identidad y a las ideas del club.",
         href: "areas/arte-digital.html", photo: "arte-digital", icon: "pen" },
-      { id: "rrhh", num: "Área 05", name: "Recursos Humanos", color: "#ffb3c7",
+      { id: "rrhh", quip: "Prometemos que las dinámicas de integración no dan tanta vergüenza. (Casi.)", num: "Área 05", name: "Recursos Humanos", color: "#ffb3c7",
         desc: "Cuidamos a la comunidad: bienvenida, integración y que cada persona encuentre su lugar en el club.",
         href: "areas/recursos-humanos.html", photo: "recursos-humanos", icon: "people" }
     ];
@@ -110,8 +110,19 @@
       desc: panel.querySelector("[data-area-desc]"),
       link: panel.querySelector("[data-area-link]"),
       photo: panel.querySelector("[data-area-photo]"),
-      icon: panel.querySelector("[data-area-icon]")
+      icon: panel.querySelector("[data-area-icon]"),
+      quip: panel.querySelector("[data-quip]"),
+      quipTag: panel.querySelector("[data-quip-tag]")
     };
+    var card = panel.querySelector("[data-flip]");
+    function flip(on) {
+      var v = typeof on === "boolean" ? on : !card.classList.contains("is-flipped");
+      card.classList.toggle("is-flipped", v);
+      card.setAttribute("aria-pressed", String(v));
+      card.setAttribute("aria-label", v ? "Mensaje del área: " + AREAS[current].quip + ". Toca para voltear de nuevo" : "Voltear la tarjeta del área para ver un mensaje");
+    }
+    card.addEventListener("click", function () { flip(); });
+    card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
     var current = 0;
     var paintTimer, changeId = 0;
     var shader = PhotoShader(els.photo);
@@ -144,12 +155,15 @@
     function selectArea(i, animate) {
       current = i;
       var a = AREAS[i];
+      flip(false);
       function paint() {
         section.style.setProperty("--area", a.color);
         els.num.textContent = a.num;
         els.name.textContent = a.name;
         els.name.setAttribute("data-size", a.name.length > 8 ? "long" : "short");
         els.desc.textContent = a.desc;
+        els.quip.textContent = a.quip;
+        els.quipTag.textContent = a.name;
         els.link.setAttribute("href", a.href);
         els.icon.style.setProperty("--icon", "url(assets/icons/" + a.icon + ".svg)");
         panel.setAttribute("aria-labelledby", "tab-" + a.id);
@@ -386,7 +400,8 @@
     Array.prototype.forEach.call(cards, function (el) {
       var base = parseFloat(el.style.getPropertyValue("--r")) || 0;
       var s = { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sc: 1, vsc: 0 };
-      var held = false, raf = 0, last = 0, tx = 0, ty = 0, ox = 0, oy = 0, pid = null, px = 0, lastMove = 0;
+      var held = false, raf = 0, last = 0, tx = 0, ty = 0, ox = 0, oy = 0, cx = 0, cy = 0, pid = null;
+      var shk = { x: { dir: 0, ext: 0 }, y: { dir: 0, ext: 0 }, t: [] };
       Array.prototype.forEach.call(el.querySelectorAll("img"), function (im) { im.draggable = false; });
 
       function paint() {
@@ -395,6 +410,8 @@
       function frame(now) {
         var dt = Math.min((now - last) / 1000, 1 / 30); last = now;
         if (held) {
+          // coordenadas de página: si haces scroll con la carta agarrada, sigue al cursor
+          tx = cx + window.pageXOffset - ox; ty = cy + window.pageYOffset - oy;
           var px0 = s.x;
           s.x += (tx - s.x) * Math.min(1, dt * 22);
           s.y += (ty - s.y) * Math.min(1, dt * 22);
@@ -425,15 +442,34 @@
         if (ev.button !== undefined && ev.button !== 0) return;
         held = true; pid = ev.pointerId;
         try { el.setPointerCapture(pid); } catch (er) {}
-        ox = ev.clientX - s.x; oy = ev.clientY - s.y;
+        cx = ev.clientX; cy = ev.clientY;
+        ox = cx + window.pageXOffset - s.x; oy = cy + window.pageYOffset - s.y;
         tx = s.x; ty = s.y; s.vx = s.vy = 0;
+        shk.x.dir = shk.y.dir = 0; shk.t.length = 0;
         el.classList.add("is-held", "is-flying");
         run();
       });
       el.addEventListener("pointermove", function (ev) {
         if (!held || ev.pointerId !== pid) return;
-        tx = ev.clientX - ox; ty = ev.clientY - oy;
+        cx = ev.clientX; cy = ev.clientY;
+        shake(shk.x, cx); shake(shk.y, cy);
       });
+      // Agitar la carta: cuenta cambios de sentido amplios en poco tiempo
+      function shake(a, v) {
+        if (el.classList.contains("is-holo")) return;
+        if (!a.dir) { a.dir = 1; a.ext = v; return; }
+        if (a.dir === 1) { if (v > a.ext) a.ext = v; else if (a.ext - v > 28) { a.dir = -1; a.ext = v; turn(); } }
+        else { if (v < a.ext) a.ext = v; else if (v - a.ext > 28) { a.dir = 1; a.ext = v; turn(); } }
+      }
+      function turn() {
+        var now = performance.now();
+        shk.t.push(now);
+        while (shk.t.length && now - shk.t[0] > 1400) shk.t.shift();
+        if (shk.t.length >= 6) {
+          el.classList.add("is-holo", "is-holo-pop");
+          setTimeout(function () { el.classList.remove("is-holo-pop"); }, 900);
+        }
+      }
       function release(ev) {
         if (!held || (ev && ev.pointerId !== pid)) return;
         held = false; el.classList.remove("is-held");

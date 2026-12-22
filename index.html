@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#000000">
   <link rel="preload" href="assets/fonts/BDPlakatbau.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/NeulisNeue.otf" as="font" type="font/otf" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=9a5ccc1f">
+  <link rel="stylesheet" href="css/styles.css?v=f23ed645">
 </head>
 <body data-page="index">
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -155,9 +155,11 @@
         </div>
 
         <div class="area-panel" id="area-panel" role="tabpanel" aria-live="polite">
-          <figure class="area-photo" aria-hidden="true">
+          <figure class="area-photo" data-flip role="button" tabindex="0" aria-pressed="false" aria-label="Voltear la tarjeta del área para ver un mensaje">
             <div class="area-photo-back"></div>
             <div class="ph ph-team"><img data-area-photo src="assets/img/areas/ti.webp" alt="" width="1000" height="1250" loading="lazy"></div>
+            <div class="area-quip" aria-hidden="true"><span class="quip-tag" data-quip-tag></span><p class="quip-text" data-quip></p><span class="quip-hint">Toca para voltear</span></div>
+            <span class="flip-hint" aria-hidden="true">↻ Voltear</span>
           </figure>
 
           <div class="area-info">
@@ -236,6 +238,6 @@
   </footer>
   <!--@/footer-->
 
-  <script src="js/main.js?v=aead381e"></script>
+  <script src="js/main.js?v=50b882d3"></script>
 </body>
 </html>
