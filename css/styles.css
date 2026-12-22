@@ -708,8 +708,8 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
   position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer;
   background: rgba(5,5,5,.62); animation: cp-fade .3s ease both; overflow: hidden;
 }
-.closed-pop.is-out { animation: cp-fade .4s ease reverse both; }
-.closed-pop.is-out .closed-band { animation: cp-exit .4s cubic-bezier(.6,0,.9,.4) both; }
+.closed-pop.is-out { animation: cp-bgout .45s ease both; }
+.closed-pop.is-out .closed-band { animation: cp-exit .45s cubic-bezier(.5,0,.9,.6) both; }
 .closed-band {
   position: relative; width: min(94vw, 60rem); padding: clamp(1.4rem, 4vw, 2.6rem) clamp(1.2rem, 4vw, 3rem);
   background: var(--lime); color: var(--ink); text-align: center;
@@ -724,7 +724,7 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 .cw { display: inline-block; white-space: nowrap; }
 .cl {
   display: inline-block; opacity: 0;
-  animation: cp-letter .28s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(.18s + var(--i) * 14ms);
+  animation: cp-letter .4s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(.18s + var(--i) * 14ms);
 }
 .closed-sub {
   display: block; margin-top: 1rem; font-size: var(--fs-sm); font-weight: 600; opacity: 0;
@@ -732,6 +732,7 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 }
 @keyframes cp-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cp-slide { from { transform: translateX(-110vw) rotate(-3deg) skewX(-14deg); } to { transform: translateX(0) rotate(-3deg); } }
+@keyframes cp-bgout { from { background-color: rgba(5,5,5,.62); } to { background-color: rgba(5,5,5,0); } }
 @keyframes cp-exit { from { transform: translateX(0) rotate(-3deg); } to { transform: translateX(120vw) rotate(-3deg) skewX(-14deg); } }
 @keyframes cp-letter {
   0% { opacity: 0; transform: translateY(1.1em) rotate(12deg) scale(.5); }

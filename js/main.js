@@ -384,7 +384,7 @@
       clearTimeout(timer);
       var b = box; box = null;
       b.classList.add("is-out");
-      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 450);
+      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 500);
       if (lastBtn) lastBtn.focus({ preventScroll: true });
     }
     function open(btn) {
