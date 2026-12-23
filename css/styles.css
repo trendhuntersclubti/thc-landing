@@ -518,6 +518,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 .display-join { grid-area: title; font-size: clamp(2.4rem, 1rem + 6vw, 6rem); color: var(--white); line-height: .88; }
 .hl-lime { background: var(--green-600); color: var(--lime); padding: 0 .22em .3em; line-height: .78; display: inline-block; margin-top: .12em; }
 .pitch-copy { grid-area: lead; display: grid; gap: 1.25rem; justify-items: start; align-self: start; }
+.pitch-copy .btn-sticker { margin-top: 1.4rem; } /* sitio para las líneas decorativas del botón */
 .pitch .lead { font-size: var(--fs-base); max-width: 40ch; }
 .pitch-figure { grid-area: fig; justify-self: end; width: 100%; align-self: end; }
 .pitch-figure img { width: 100%; height: auto; filter: drop-shadow(0 .5rem 1rem rgba(0,0,0,.4)); }
