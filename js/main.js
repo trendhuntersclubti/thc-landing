@@ -76,7 +76,7 @@
         }
       });
     }, { threshold: 0.12 });
-    document.querySelectorAll(".club-copy, .club-figure, .featured, .project-card, .area-panel, .pubs-grid, .join-grid")
+    document.querySelectorAll(".club-copy, .club-figure, .featured, .project-card, .area-panel, .pubs-grid")
       .forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
   }
 
@@ -145,8 +145,11 @@
     });
 
     tabsBox.addEventListener("keydown", function (e) {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      var next = (current + (e.key === "ArrowRight" ? 1 : -1) + AREAS.length) % AREAS.length;
+      // patrón WAI-ARIA de pestañas: flechas, Inicio y Fin
+      var last = AREAS.length - 1;
+      var next = { ArrowRight: current === last ? 0 : current + 1, ArrowLeft: current === 0 ? last : current - 1, Home: 0, End: last }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
       selectArea(next, true);
       tabsBox.children[next].focus();
     });
@@ -165,7 +168,8 @@
         els.quip.textContent = a.quip;
         els.quipTag.textContent = a.name;
         els.link.setAttribute("href", a.href);
-        els.icon.style.setProperty("--icon", "url(assets/icons/" + a.icon + ".svg)");
+        // mask-image en línea (no var()): así la ruta se resuelve contra la página y no contra css/
+        els.icon.style.webkitMaskImage = els.icon.style.maskImage = "url(assets/icons/" + a.icon + ".svg)";
         panel.setAttribute("aria-labelledby", "tab-" + a.id);
         Array.prototype.forEach.call(tabsBox.children, function (t, k) {
           t.setAttribute("aria-selected", String(k === i));
@@ -221,8 +225,6 @@
     });
 
   }
-
-  
 
   /* ---------- "El club": retratos que cambian por otros integrantes ---------- */
   var streetImgs = document.querySelectorAll(".street .street-ph img");
@@ -596,6 +598,7 @@
       box.className = "closed-pop";
       box.setAttribute("role", "dialog");
       box.setAttribute("aria-label", MSG);
+      box.tabIndex = -1;   // para poder llevar el foco al aviso
       var band = document.createElement("div");
       band.className = "closed-band";
       var p = document.createElement("p");
@@ -622,6 +625,7 @@
       box.appendChild(band); box.appendChild(sr);
       box.addEventListener("click", close);
       document.body.appendChild(box);
+      box.focus({ preventScroll: true });   // el lector de pantalla lo anuncia; close() devuelve el foco
       timer = setTimeout(close, 4200);
     }
     document.addEventListener("click", function (ev) {
