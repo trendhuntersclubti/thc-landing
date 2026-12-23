@@ -36,3 +36,8 @@ Las áreas del inicio también están en la lista `AREAS` de `js/main.js`.
 ## Publicar en GitHub Pages
 
 Settings → Pages → Deploy from a branch → `main` / `(root)`.
+
+## Fuentes
+
+Unbounded, Outfit, JetBrains Mono y Pinyon Script, todas con licencia SIL OFL
+(`assets/fonts/licencias`). Están recortadas a los caracteres del español.

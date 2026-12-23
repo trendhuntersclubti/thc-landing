@@ -4,15 +4,15 @@
    Tipografías del Figma, alojadas en /assets/fonts.
    ========================================================= */
 
-/* Unbounded: titulares con tildes y signos (OFL, alojada aquí) */
+/* Todas las fuentes son libres (SIL Open Font License, textos en assets/fonts/licencias) y están recortadas al español.
+   size-adjust iguala su tamaño al del diseño original, para no tocar los font-size del resto del CSS. */
 @font-face { font-family: "Unbounded"; src: url("../assets/fonts/Unbounded.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
-/* BD Plakatbau solo trae A-Z, a-z y 0-9: el resto de caracteres cae automáticamente en Unbounded */
-@font-face { font-family: "BD Plakatbau"; src: url("../assets/fonts/BDPlakatbau.woff2") format("woff2"); font-display: swap;
-  unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
-@font-face { font-family: "Neulis Neue"; src: url("../assets/fonts/NeulisNeue.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Andale Mono"; src: url("../assets/fonts/AndaleMono.woff2") format("woff2"); font-display: swap; }
-/* Aston Script está recortada a las letras de "L" y "Destacado": para otro texto hay que volver a generarla desde el original */
-@font-face { font-family: "Aston Script"; src: url("../assets/fonts/AstonScript.woff2") format("woff2"); font-display: swap; }
+/* Titulares de marca: mismo archivo que Unbounded, a la altura de mayúsculas del diseño */
+@font-face { font-family: "TH Marca"; src: url("../assets/fonts/Unbounded.woff2") format("woff2"); font-weight: 600 900; font-display: swap; size-adjust: 55%; ascent-override: 152%; descent-override: 37%; line-gap-override: 0%; }
+@font-face { font-family: "TH Texto"; src: url("../assets/fonts/Outfit.woff2") format("woff2"); font-display: swap; size-adjust: 110%; }
+@font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.woff2") format("woff2"); font-display: swap; }
+/* Pinyon Script solo lleva las letras de "L" y "Destacado": para otro texto, regenerarla desde Google Fonts */
+@font-face { font-family: "TH Script"; src: url("../assets/fonts/PinyonScript.woff2") format("woff2"); font-display: swap; size-adjust: 175%; }
 
 :root {
   /* Color */
@@ -37,10 +37,10 @@
 
   /* Tipografía */
   --font-display: "Unbounded", "Arial Black", Impact, system-ui, sans-serif;
-  --font-brand: "BD Plakatbau", "Unbounded", "Arial Black", Impact, sans-serif;
-  --font-body: "Neulis Neue", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Andale Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --font-script: "Aston Script", "Brush Script MT", cursive;
+  --font-brand: "TH Marca", "Unbounded", "Arial Black", Impact, sans-serif;
+  --font-body: "TH Texto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-script: "TH Script", "Brush Script MT", cursive;
 
   /* Escala fluida */
   --fs-xs: clamp(0.68rem, 0.64rem + 0.15vw, 0.78rem);
@@ -121,8 +121,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 .lead { font-size: var(--fs-lead); line-height: 1.5; max-width: 40ch; }
 
-/* Titulares de marca: BD Plakatbau (más compacta, por eso se agranda) */
-.display-xl, .club-title, .display-join, .is-brand { font-family: var(--font-brand); font-weight: 400; letter-spacing: 0; }
+/* Titulares de marca: TH Marca (compacta, por eso se agranda) */
+.display-xl, .club-title, .display-join, .is-brand { font-family: var(--font-brand); font-weight: 800; letter-spacing: 0; }
 .is-brand { font-size: clamp(2.2rem, 1.2rem + 5.6vw, 6rem); line-height: .9; }
 .display-xl { line-height: .85; }
 
@@ -716,7 +716,7 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
   transform: rotate(-3deg); animation: cp-slide .35s cubic-bezier(.2,.9,.2,1) both;
 }
 .closed-band p {
-  font-family: var(--font-brand); font-size: clamp(1.8rem, 1rem + 4.2vw, 4rem); line-height: 1.05;
+  font-family: var(--font-brand); font-weight: 800; font-size: clamp(1.8rem, 1rem + 4.2vw, 4rem); line-height: 1.05;
   text-transform: uppercase; margin: 0;
 }
 .cw { display: inline-block; white-space: nowrap; }
