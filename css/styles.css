@@ -479,12 +479,13 @@ section[id] { scroll-margin-top: var(--header-h); }
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
           mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
 }
-.thumb-track { display: flex; gap: clamp(.7rem, 1.8vw, 1.2rem); width: max-content; animation: thumbs-right var(--dur, 40s) linear infinite; }
+/* el hueco va como margen de cada foto (no gap): así el 50 % es exactamente una copia y el bucle no salta */
+.thumb-track { display: flex; width: max-content; animation: thumbs-right var(--dur, 40s) linear infinite; }
 .thumb-row.is-left .thumb-track { animation-name: thumbs-left; }
 /* cada foto es un paralelogramo con borde lima y sombra dura */
-.thumb { flex: none; width: var(--sz); height: var(--sz); overflow: hidden; transform: skewX(-10deg);
+.thumb { flex: none; margin-right: clamp(.7rem, 1.8vw, 1.2rem); width: var(--sz); height: var(--sz); overflow: hidden; transform: skewX(-10deg);
   border: 3px solid var(--green-800); box-shadow: .4rem .4rem 0 var(--green-800); background: var(--green-800); }
-.thumb:nth-child(3n+2) { border-color: #fff; box-shadow: .4rem .4rem 0 var(--green-800); }
+.thumb.is-white { border-color: #fff; box-shadow: .4rem .4rem 0 var(--green-800); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; transform: skewX(10deg) scale(1.25); }
 @keyframes thumbs-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @keyframes thumbs-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }

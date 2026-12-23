@@ -220,7 +220,7 @@
       track.style.setProperty("--dur", [30, 38, 46][r] + "s");
       for (var c = 0; c < 2; c++) {          // dos copias = bucle continuo
         for (var n = 0; n < EVENT_PHOTOS.length; n++) {
-          var tile = document.createElement("span"); tile.className = "thumb";
+          var tile = document.createElement("span"); tile.className = "thumb" + (n % 3 === 1 ? " is-white" : "");   // según la foto, para que las dos copias sean idénticas
           var img = document.createElement("img");
           img.src = "assets/img/eventos/min/" + EVENT_PHOTOS[(n + shift) % EVENT_PHOTOS.length] + ".webp";
           img.alt = ""; img.loading = "lazy"; img.width = 200; img.height = 200;
