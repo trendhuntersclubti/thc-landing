@@ -159,6 +159,7 @@
   content: ""; position: absolute; inset: 0; background: var(--chip);
   clip-path: polygon(0 83%, 100% 69%, 100% 100%, 0 100%); transition: clip-path .32s cubic-bezier(.7, 0, .2, 1);
 }
+@media (max-width: 859px) { .area-link::after { clip-path: polygon(0 77%, 100% 66%, 100% 100%, 0 100%); } }
 .area-link-n {
   position: absolute; z-index: 1; top: 0; left: 0; padding: .3rem .6rem; background: var(--ink); color: var(--lime);
   font-family: var(--font-mono); font-size: var(--fs-xs);
