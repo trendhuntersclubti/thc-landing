@@ -612,8 +612,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 /* =========================================================
    ESTILO PERSONA 5: hover de botones + transiciones entre áreas
    ========================================================= */
-.btn, .btn-unirse, .filter-btn, .area-tab, .pub-chip, .area-chip { position: relative; isolation: isolate; }
-.btn::before, .btn-unirse::before, .filter-btn::before, .area-tab::before, .pub-chip::before, .area-chip::before {
+.btn, .btn-unirse, .filter-btn, .area-tab, .pub-chip { position: relative; isolation: isolate; }
+.btn::before, .btn-unirse::before, .filter-btn::before, .area-tab::before, .pub-chip::before {
   content: ""; position: absolute; inset: -2px; z-index: -1; pointer-events: none;
   background: var(--p5-fill, var(--ink));
   clip-path: polygon(0 0, 0 0, 0 50%, 0 100%, 0 100%, 0 50%);
@@ -621,7 +621,7 @@ section[id] { scroll-margin-top: var(--header-h); }
 }
 .btn:hover::before, .btn:focus-visible::before, .btn-unirse:hover::before, .btn-unirse:focus-visible::before,
 .filter-btn:hover::before, .filter-btn:focus-visible::before, .area-tab:hover::before, .area-tab:focus-visible::before,
-.pub-chip:hover::before, .pub-chip:focus-visible::before, .area-chip:hover::before, .area-chip:focus-visible::before {
+.pub-chip:hover::before, .pub-chip:focus-visible::before {
   clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 0 50%);
 }
 /* botones lima: relleno negro, texto lima */
@@ -637,9 +637,6 @@ section[id] { scroll-margin-top: var(--header-h); }
 .filter-btn:hover, .area-tab:hover, .pub-chip:hover { transform: rotate(-2deg) scale(1.06); }
 .area-tab[aria-selected="true"]::before, .filter-btn[aria-pressed="true"]::before { display: none; }
 .area-tab[aria-selected="true"]:hover, .filter-btn[aria-pressed="true"]:hover { transform: rotate(-2deg) scale(1.06); }
-/* chips de área: relleno negro, texto del color del área */
-.area-chip { --p5-fill: var(--ink); }
-.area-chips li .area-chip:hover, .area-chips li .area-chip:focus-visible { color: var(--chip); transform: rotate(-2deg) scale(1.05); }
 /* enlaces con flecha: subrayado que corta en diagonal */
 .card-link, .link-arrow, .link-explore { transition: transform .2s ease, color .2s ease; }
 .card-link:hover, .link-arrow:hover, .link-explore:hover { transform: translateX(.3rem) skewX(-6deg); }
@@ -672,7 +669,7 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 .p5-reveal main { animation: p5-fade .9s .25s cubic-bezier(.2, .6, .2, 1) both; }
 @keyframes p5-fade { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .btn::before, .btn-unirse::before, .filter-btn::before, .area-tab::before, .pub-chip::before, .area-chip::before { transition: none; }
+  .btn::before, .btn-unirse::before, .filter-btn::before, .area-tab::before, .pub-chip::before { transition: none; }
   .p5-wipe { display: none; }
   html.p5-arrive::before { display: none; }
 }

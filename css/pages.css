@@ -123,23 +123,55 @@
 }
 
 /* ---------- Conoce las otras áreas ---------- */
-.other-areas { background: var(--white); color: var(--ink); padding-block: clamp(2rem, 5vw, 4rem); }
-.other-areas .section-rule { background: #9a9a9a; height: 1.5px; margin-bottom: clamp(1rem, 2.5vw, 1.75rem); }
-.other-areas .section-title { margin-bottom: clamp(1rem, 2.5vw, 1.75rem); font-size: clamp(1.2rem, .9rem + 1.6vw, 2.1rem); }
-.area-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
-.area-chip {
-  display: block; text-align: left; text-decoration: none; text-transform: uppercase;
-  background: var(--chip); color: var(--chip-on); border: 2px solid var(--ink); border-radius: .5rem;
-  font-family: var(--font-display); font-weight: 800; font-size: clamp(.7rem, .6rem + .4vw, .9rem); line-height: 1.15;
-  padding: .85rem 1rem; transition: transform .2s ease, box-shadow .2s ease;
+/* estilo Persona 5: fondo negro con trama y corte diagonal del color del área, y paneles inclinados con foto */
+.other-areas {
+  --torn-h: clamp(1.6rem, 2.4rem, 2.6rem);
+  position: relative; isolation: isolate; overflow-x: clip; background: var(--ink); color: var(--white);
+  padding-block: calc(var(--section) * .8); border-bottom: .4rem solid var(--area);
 }
-.area-chips li:nth-child(odd) .area-chip { transform: rotate(-.8deg); }
-.area-chips li:nth-child(even) .area-chip { transform: rotate(.8deg); }
-.area-chip:hover { transform: translateY(-3px) rotate(0); box-shadow: .25rem .3rem 0 var(--ink); }
-@media (min-width: 700px) {
-  .area-chips { display: flex; flex-wrap: wrap; gap: 1rem; }
-  .area-chip { min-width: 9rem; padding: .9rem 1.4rem; }
+.other-areas .container::before, .other-areas .container::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.other-areas .container::before { background: var(--area); clip-path: polygon(58% 0, 100% 0, 100% 62%, 34% 100%, 12% 100%); }
+.other-areas .container::after {
+  background: radial-gradient(circle, rgba(5,5,5,.5) 28%, transparent 31%) 0 0 / .85rem .85rem;
+  clip-path: polygon(58% 0, 100% 0, 100% 62%, 34% 100%, 12% 100%);
 }
+.others-title {
+  display: flex; flex-direction: column; align-items: flex-start; margin-bottom: clamp(1.75rem, 4vw, 3rem);
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: 1;
+  font-size: clamp(1.45rem, 1rem + 2.6vw, 3.2rem);
+}
+.others-title span { padding: .22em .45em; transform: rotate(-2deg) skewX(-8deg); }
+.others-title span:first-child { background: var(--white); color: var(--ink); }
+.others-title span:last-child { background: var(--lime); color: var(--ink); margin: -.12em 0 0 .8em; transform: rotate(1.2deg) skewX(-8deg); box-shadow: .3rem .3rem 0 var(--ink); }
+
+.area-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 1.1rem; padding-inline: .8rem; }
+.area-link {
+  position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--chip); color: var(--chip-on);
+  border: 3px solid var(--white); box-shadow: .45rem .45rem 0 var(--ink); text-decoration: none;
+  transform: skewX(-6deg); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s ease, border-color .2s;
+}
+.area-link img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: skewX(6deg) translateY(-8%) scale(1.18);
+  filter: grayscale(1) contrast(1.15); transition: filter .3s ease, transform .5s cubic-bezier(.2, .8, .25, 1);
+}
+/* cuña del color del área: al pasar el cursor sube cortando la foto */
+.area-link::after {
+  content: ""; position: absolute; inset: 0; background: var(--chip);
+  clip-path: polygon(0 83%, 100% 69%, 100% 100%, 0 100%); transition: clip-path .32s cubic-bezier(.7, 0, .2, 1);
+}
+.area-link-n {
+  position: absolute; z-index: 1; top: 0; left: 0; padding: .3rem .6rem; background: var(--ink); color: var(--lime);
+  font-family: var(--font-mono); font-size: var(--fs-xs);
+}
+.area-link-name {
+  position: absolute; z-index: 1; left: .7rem; right: .5rem; bottom: .8rem;
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: 1.08;
+  font-size: clamp(.62rem, .3rem + 1.35vw, 1.2rem); transform: skewX(6deg) rotate(-3deg); transform-origin: left bottom;
+}
+.area-link:hover, .area-link:focus-visible { transform: skewX(-6deg) rotate(-2deg) translateY(-.5rem) scale(1.04); border-color: var(--lime); box-shadow: .8rem .8rem 0 var(--ink); z-index: 2; }
+.area-link:hover img, .area-link:focus-visible img { filter: none; transform: skewX(6deg) translateY(-8%) scale(1.24); }
+.area-link:hover::after, .area-link:focus-visible::after { clip-path: polygon(0 72%, 100% 81%, 100% 100%, 0 100%); }
+@media (min-width: 860px) { .area-links { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; padding-inline: 1.5rem; } }
 
 /* =========================================================
    PROYECTOS (listado)
