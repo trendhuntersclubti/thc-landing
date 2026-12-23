@@ -7,11 +7,12 @@
 /* Unbounded: titulares con tildes y signos (OFL, alojada aquí) */
 @font-face { font-family: "Unbounded"; src: url("../assets/fonts/Unbounded.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
 /* BD Plakatbau solo trae A-Z, a-z y 0-9: el resto de caracteres cae automáticamente en Unbounded */
-@font-face { font-family: "BD Plakatbau"; src: url("../assets/fonts/BDPlakatbau.ttf") format("truetype"); font-display: swap;
+@font-face { font-family: "BD Plakatbau"; src: url("../assets/fonts/BDPlakatbau.woff2") format("woff2"); font-display: swap;
   unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
-@font-face { font-family: "Neulis Neue"; src: url("../assets/fonts/NeulisNeue.otf") format("opentype"); font-display: swap; }
-@font-face { font-family: "Andale Mono"; src: url("../assets/fonts/AndaleMono.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "Aston Script"; src: url("../assets/fonts/AstonScript.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Neulis Neue"; src: url("../assets/fonts/NeulisNeue.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Andale Mono"; src: url("../assets/fonts/AndaleMono.woff2") format("woff2"); font-display: swap; }
+/* Aston Script está recortada a las letras de "L" y "Destacado": para otro texto hay que volver a generarla desde el original */
+@font-face { font-family: "Aston Script"; src: url("../assets/fonts/AstonScript.woff2") format("woff2"); font-display: swap; }
 
 :root {
   /* Color */

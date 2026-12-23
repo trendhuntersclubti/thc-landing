@@ -7,26 +7,32 @@
   (function () {
     var media = document.querySelector("[data-hero]");
     if (!media) return;
-    var all = [1, 2, 3, 4], start = window.__heroStart || all[Math.floor(Math.random() * all.length)];
+    var all = [1, 2, 3, 4], hero = window.__hero || {   // respaldo si falló el script del <head>
+      start: 1, avif: false,
+      file: function (n) { return "assets/img/hero/" + n + ".webp"; },
+      bg: function (n) { return "url(assets/img/hero/" + n + ".webp)"; }
+    }, start = hero.start;
     var rest = all.filter(function (n) { return n !== start; });
     for (var i = rest.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = rest[i]; rest[i] = rest[k]; rest[k] = t; }
     var order = [start].concat(rest), idx = 0;
-    var url = function (n) { return "assets/img/hero/" + n + ".webp"; };
     function slide() { var d = document.createElement("div"); d.className = "hero-slide"; media.appendChild(d); return d; }
-    var front = slide(); front.style.backgroundImage = "url(" + url(order[0]) + ")"; front.classList.add("is-on");
+    var front = slide(); front.style.backgroundImage = hero.bg(order[0]); front.classList.add("is-on");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var timer = setInterval(function () {
       if (document.hidden) return;
       idx = (idx + 1) % order.length;
-      var next = slide(), src = url(order[idx]), im = new Image();
+      var next = slide(), k = order[idx], im = new Image(), triedWebp = !hero.avif;
       im.onload = function () {
-        next.style.backgroundImage = "url(" + src + ")";
+        next.style.backgroundImage = hero.bg(k);
         requestAnimationFrame(function () { next.classList.add("is-on"); });
         var old = front; front = next;
         setTimeout(function () { old.remove(); }, 1800);
       };
-      im.onerror = function () { next.remove(); };
-      im.src = src;
+      im.onerror = function () {
+        if (triedWebp) { next.remove(); return; }
+        triedWebp = true; im.src = hero.file(k, "webp");
+      };
+      im.src = hero.file(k, hero.avif ? "avif" : "webp");
     }, 7000);
     window.addEventListener("pagehide", function () { clearInterval(timer); });
   })();
@@ -216,7 +222,7 @@
         for (var n = 0; n < EVENT_PHOTOS.length; n++) {
           var tile = document.createElement("span"); tile.className = "thumb";
           var img = document.createElement("img");
-          img.src = "assets/img/eventos/" + EVENT_PHOTOS[(n + shift) % EVENT_PHOTOS.length] + ".webp";
+          img.src = "assets/img/eventos/min/" + EVENT_PHOTOS[(n + shift) % EVENT_PHOTOS.length] + ".webp";
           img.alt = ""; img.loading = "lazy"; img.width = 200; img.height = 200;
           tile.appendChild(img); track.appendChild(tile);
         }
@@ -272,12 +278,20 @@
   function memberPhotos() {
     return ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"];   // orden fijo del ciclo
   }
+  // versiones ligeras de cada foto (tools/responsive_images.py); "full" es el ancho del original si interesa incluirlo
+  function setPhoto(img, src, full) {
+    var base = src.replace(/\.webp$/, "");
+    img.srcset = base + "-400.webp 400w, " + base + "-720.webp 720w" + (full ? ", " + src + " " + full + "w" : "");
+    img.src = src;
+  }
   // opts.next(): devuelve {src, alt} de la siguiente foto del ciclo, o null si la foto no rota por sí sola
   function PhotoShader(img, opts) {
     opts = opts || {};
     var frame = img.parentElement;
     frame.classList.add("shade");
     var next = document.createElement("img");
+    next.sizes = img.sizes;
+    var full = opts.next ? 0 : 800;   // las fotos de área miden 800 px; en los retratos basta con 720
     next.className = "ph-next"; next.alt = ""; next.setAttribute("aria-hidden", "true");
     frame.appendChild(next);
     ["", "s2", "s3"].forEach(function (c) {
@@ -286,15 +300,15 @@
     var busy = false, pending = null, timer = null, visible = false, first = true;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function show(src, alt, instant) {
-      if (instant || reduce) { img.src = src; img.alt = alt; return Promise.resolve(); }
+      if (instant || reduce) { setPhoto(img, src, full); img.alt = alt; return Promise.resolve(); }
       return new Promise(function (done) {
-        var pre = new Image(); pre.src = src;
+        var pre = new Image(); pre.sizes = img.sizes; setPhoto(pre, src, full);
         (pre.decode ? pre.decode() : Promise.resolve()).catch(function () {}).then(function () {
-          next.src = src;
+          setPhoto(next, src, full);
           frame.classList.add("is-shading");
           var fin = function () {
             frame.removeEventListener("transitionend", onEnd); clearTimeout(guard);
-            img.src = src; img.alt = alt;
+            setPhoto(img, src, full); img.alt = alt;
             frame.classList.add("no-t"); frame.classList.remove("is-shading"); void frame.offsetWidth; frame.classList.remove("no-t");
             done();
           };
@@ -329,7 +343,7 @@
       new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible && !busy) schedule(); else clearTimeout(timer); }, { threshold: 0.3 }).observe(frame);
     }
     return {
-      swap: function (src, alt, instant) { if (instant) { img.src = src; img.alt = alt; } else go(src, alt); }
+      swap: function (src, alt, instant) { if (instant) { setPhoto(img, src, full); img.alt = alt; } else go(src, alt); }
     };
   }
 
@@ -368,14 +382,33 @@
 
   // Salida hacia otra página: barrido verde del club, o del color del área si el destino es un área
   var CLUB_GREEN = "#1c5a43";
+  // URL de otra página del sitio a la que lleva el enlace, o null (externa, descarga o ancla de esta página)
+  function pageUrl(link) {
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) return null;
+    var url;
+    try { url = new URL(link.href, location.href); } catch (er) { return null; }
+    if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return null;
+    return url.pathname === location.pathname && url.search === location.search ? null : url;
+  }
+
+  // Al apuntar, tocar o enfocar un enlace se descarga ya su página: aprovecha el tiempo del barrido
+  var prefetched = {};
+  function prefetch(e) {
+    var url = pageUrl(e.target.closest && e.target.closest("a[href]"));
+    if (!url || prefetched[url.pathname] || (navigator.connection && navigator.connection.saveData)) return;
+    prefetched[url.pathname] = true;
+    var l = document.createElement("link");
+    l.rel = "prefetch"; l.href = url.pathname + url.search;
+    document.head.appendChild(l);
+  }
+  ["pointerover", "touchstart", "focusin"].forEach(function (t) { document.addEventListener(t, prefetch, { passive: true }); });
+
   document.addEventListener("click", function (e) {
     var link = e.target.closest && e.target.closest("a[href]");
     if (!link || reduceMotion || e.defaultPrevented || e.button !== 0 ||
-        e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === "_blank" || link.hasAttribute("download")) return;
-    var url;
-    try { url = new URL(link.href, location.href); } catch (er) { return; }
-    if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
-    if (url.pathname === location.pathname && url.search === location.search) return;   // mismo documento (anclas)
+        e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var url = pageUrl(link);
+    if (!url) return;
     e.preventDefault();
     var isArea = /\/areas\/[^/]+\.html$/.test(url.pathname);
     var color = CLUB_GREEN;
@@ -519,7 +552,7 @@
     var cards = document.querySelectorAll(".street li");
     if (!cards.length) return;
     var root = document.documentElement, veil = null, pill = null, raf = 0, calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var px = innerWidth / 2, py = innerHeight / 2;
+    var px = 0, py = 0;   // se miden al activar el modo: hacerlo al arrancar forzaba un recálculo de diseño
 
     function update() {
       raf = 0;
@@ -547,6 +580,7 @@
     function enter() {
       if (busy || root.classList.contains("holo-mode")) return;
       sweep(function () {
+        px = innerWidth / 2; py = innerHeight / 2;
         root.classList.add("holo-mode");
         veil = document.createElement("div");
         veil.className = "holo-veil"; veil.setAttribute("aria-hidden", "true");
