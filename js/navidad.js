@@ -63,6 +63,79 @@
     };
   }
 
+  /* ---------- El cartel: al tocarlo se descuelga, cae, y se puede arrastrar y lanzar ---------- */
+  function Sign(el) {
+    var G = 2400, BOUNCE = .38, FRICTION = .45;
+    var w, h, I, x, y, a, vx = 0, vy = 0, va = 0, raf = 0, last = 0, still = 0, drag = null, loose = false;
+    function loosen() {
+      if (loose) return;
+      loose = true;
+      var box = el.getBoundingClientRect();
+      w = el.offsetWidth; h = el.offsetHeight; I = (w * w + h * h) / 12;
+      x = box.left + box.width / 2; y = box.top + box.height / 2; a = -2 * Math.PI / 180;
+      el.classList.add("is-loose");
+      document.body.appendChild(el);
+      vx = 60; vy = -250; va = 1.8;
+      wake();
+    }
+    function paint() { el.style.transform = "translate(" + (x - w / 2) + "px," + (y - h / 2) + "px) rotate(" + a + "rad)"; }
+    function step(dt) {
+      vy += G * dt;
+      if (drag) {   // un resorte tira del punto por donde se agarró: el cartel se balancea solo
+        var c = Math.cos(a), s = Math.sin(a), rx = drag.lx * c - drag.ly * s, ry = drag.lx * s + drag.ly * c;
+        var fx = (drag.x - x - rx) * 900 - (vx - va * ry) * 45, fy = (drag.y - y - ry) * 900 - (vy + va * rx) * 45;
+        vx += fx * dt; vy += fy * dt; va += (rx * fy - ry * fx) / I * dt;
+        va *= 1 - 2.5 * dt;
+      }
+      x += vx * dt; y += vy * dt; a += va * dt;
+      var W = document.documentElement.clientWidth, H = window.innerHeight, touching = false;
+      // cada esquina choca con los bordes de la pantalla
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (k) {
+        var c = Math.cos(a), s = Math.sin(a), lx = k[0] * w / 2, ly = k[1] * h / 2;
+        var rx = lx * c - ly * s, ry = lx * s + ly * c;
+        [[0, -1, y + ry - H], [1, 0, -(x + rx)], [-1, 0, x + rx - W], [0, 1, -(y + ry)]].forEach(function (wall) {
+          var nx = wall[0], ny = wall[1], depth = wall[2];
+          if (depth <= 0) return;
+          touching = true;
+          x += nx * depth * .4; y += ny * depth * .4;
+          var px = vx - va * ry, py = vy + va * rx, vn = px * nx + py * ny;
+          if (vn >= 0) return;
+          var rn = rx * ny - ry * nx, j = -(1 + (vn < -120 ? BOUNCE : 0)) * vn / (1 + rn * rn / I);
+          vx += j * nx; vy += j * ny; va += rn * j / I;
+          var tx = -ny, ty = nx, rt = rx * ty - ry * tx;
+          var jt = -(px * tx + py * ty) / (1 + rt * rt / I);
+          jt = Math.max(-FRICTION * j, Math.min(FRICTION * j, jt));
+          vx += jt * tx; vy += jt * ty; va += rt * jt / I;
+        });
+      });
+      if (touching) { va *= 1 - 1.5 * dt; }
+      return touching;
+    }
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, 1 / 30), touching = false;
+      last = now;
+      for (var i = 0; i < 4; i++) touching = step(dt / 4) || touching;
+      paint();
+      still = !drag && touching && Math.abs(vx) + Math.abs(vy) < 30 && Math.abs(va) < .15 ? still + 1 : 0;
+      raf = still > 30 ? 0 : requestAnimationFrame(frame);   // quieto: deja de calcular
+    }
+    function wake() { still = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    el.addEventListener("click", function () { loosen(); });
+    el.addEventListener("pointerdown", function (e) {
+      if (!loose) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      var c = Math.cos(a), s = Math.sin(a), dx = e.clientX - x, dy = e.clientY - y;
+      drag = { x: e.clientX, y: e.clientY, lx: dx * c + dy * s, ly: -dx * s + dy * c };
+      wake();
+    });
+    el.addEventListener("pointermove", function (e) { if (drag) { drag.x = e.clientX; drag.y = e.clientY; } });
+    function release() { drag = null; wake(); }
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointercancel", release);
+    window.addEventListener("resize", function () { if (loose) wake(); });
+  }
+
   function setup() {
     var brand = document.querySelector(".brand img"), icon = document.querySelector('link[rel="icon"]');
     var original = brand && brand.getAttribute("src");
@@ -74,14 +147,34 @@
       el.className = cls; el.setAttribute("aria-hidden", "true");
       parent.appendChild(el); return el;
     }
-    function button(cls, html, label) {
+    function button(parent, cls, html, label) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "xmas-btn " + cls; b.title = label;
       b.innerHTML = html + '<span class="sr-only">' + label + "</span>";
-      document.body.appendChild(b); return b;
+      parent.appendChild(b); return b;
     }
-    var btn = button("xmas-toggle", ICON_COPO, "Modo navideño");
-    var mail = button("xmas-mail", ICON_CARTA, "Abrir la carta de Navidad");
+    var btn = button(document.body, "xmas-btn xmas-toggle", ICON_COPO, "Modo navideño");
+
+    // la carta asoma por detrás del titular; al abrirla desaparece y no vuelve (se recuerda en el navegador)
+    function hideLetter() {
+      var SEEN = "th-carta-" + ANIO, box = document.querySelector(".club-copy"), mark = document.querySelector(".club-title .hl > span");
+      try { if (localStorage.getItem(SEEN)) return; } catch (e) {}
+      if (!box || !mark) return;
+      var mail = button(box, "xmas-mail", ICON_CARTA, "Abrir la carta de Navidad");
+      function place() {
+        mail.style.left = (mark.offsetLeft + mark.offsetWidth - 26) + "px";
+        mail.style.top = (mark.offsetTop + mark.offsetHeight - 78) + "px";
+      }
+      place();
+      if ("ResizeObserver" in window) new ResizeObserver(place).observe(mark);
+      window.addEventListener("resize", place);
+      mail.addEventListener("click", function () {
+        try { localStorage.setItem(SEEN, "1"); } catch (e) {}
+        letter().showModal();
+        celebrate();
+        mail.remove();
+      });
+    }
 
     // ráfaga de nieve y luces aceleradas durante unos segundos
     function celebrate() {
@@ -111,13 +204,6 @@
       document.body.appendChild(card);
       return card;
     }
-    mail.addEventListener("click", function () {
-      var d = letter();
-      if (d.open) return;
-      d.showModal();      // al volver a abrirla, la animación empieza de cero
-      celebrate();
-    });
-
     function build() {
       if (built) return;
       built = true;
@@ -127,11 +213,13 @@
         for (var i = 1; i <= 3; i++) add(strip, "span", "g" + i);   // tres grupos de focos que se turnan
       }
       document.body.appendChild(snow.el);
+      hideLetter();
       var hero = document.querySelector(".hero");
       if (hero) {
-        var hi = document.createElement("p");
-        hi.className = "xmas-greet"; hi.textContent = "Felices fiestas, Hunters";
+        var hi = document.createElement("button");
+        hi.type = "button"; hi.className = "xmas-greet"; hi.textContent = "Felices fiestas, Hunters";
         hero.appendChild(hi);
+        Sign(hi);
       }
       var foot = document.querySelector(".footer-main");
       if (foot) {
