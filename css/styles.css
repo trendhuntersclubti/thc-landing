@@ -439,14 +439,19 @@ section[id] { scroll-margin-top: var(--header-h); }
   .area-panel { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .area-icon { display: block; position: absolute; right: 0; bottom: -1rem; width: 7rem; }
 }
-/* Cambio de área en el Index: el color se mezcla suave y la foto sale desde atrás */
+/* Cambio de área en el Index: el color se mezcla y la tarjeta de atrás pasa delante (deal() en main.js) */
 @property --area { syntax: "<color>"; inherits: true; initial-value: #6a5bd0; }
 .areas { transition: --area .7s ease; }
-.area-photo-back { z-index: 1; transition: transform .7s cubic-bezier(.3, 1.4, .5, 1); }
+.area-photo-back { z-index: 1; }
+.area-photo.is-dealing { z-index: 2; }
+.area-deal { position: absolute; inset: 1rem; z-index: 1; transform-style: preserve-3d; pointer-events: none; will-change: transform; }
+.area-deal-photo, .area-deal-color { position: absolute; inset: 0; overflow: hidden; border-radius: 1.1rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.area-deal-photo { border: .3rem solid var(--white); background: var(--area); }
+.area-deal-photo img { width: 100%; height: 100%; object-fit: cover; }
+.area-deal-color { background: var(--area); transform: rotateY(180deg); }
+.area-tint { position: absolute; inset: -.3rem; background: var(--area); opacity: 0; }
 .area-photo .ph-team { z-index: 2; }
-.area-panel.is-leaving .area-photo-back { transform: rotate(-4.5deg) scale(1.0); }
 .area-panel.is-leaving .area-info { animation: area-info-out .3s ease both; }
-.area-panel.is-entering .area-photo-back { transform: rotate(-2.5deg) scale(1.03); }
 .area-panel.is-entering .area-info { animation: area-info-in .7s .15s cubic-bezier(.2, .8, .25, 1) both; }
 @keyframes area-info-out { to { opacity: 0; transform: translateX(-1.2rem); } }
 @keyframes area-info-in { from { opacity: 0; transform: translateX(1.5rem); } to { opacity: 1; transform: none; } }

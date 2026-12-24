@@ -131,7 +131,63 @@
     card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
     var current = 0;
     var paintTimer, changeId = 0;
-    var shader = PhotoShader(els.photo);
+    var FAST = "cubic-bezier(.45, 0, .2, 1)", endDeal = null;
+
+    // La tarjeta de color sale de atrás, da la vuelta y cae delante con la foto nueva;
+    // la foto anterior retrocede, se tiñe y pasa a ser la tarjeta de color.
+    function deal(src, alt) {
+      if (endDeal) endDeal();
+      var back = card.querySelector(".area-photo-back"), old = els.photo.parentElement;
+      var small = window.innerWidth < 860;
+      var grow = (back.offsetWidth * 1.03 / old.offsetWidth).toFixed(4);
+      var node = document.createElement("div"), tint = document.createElement("div");
+      node.className = "area-deal"; node.setAttribute("aria-hidden", "true");
+      node.innerHTML = "<div class=\"area-deal-photo\"><img alt=\"\"></div><div class=\"area-deal-color\"></div>";
+      var img = node.querySelector("img"); img.sizes = els.photo.sizes; setPhoto(img, src, 800);
+      tint.className = "area-tint";
+      card.appendChild(node); old.appendChild(tint);
+      back.style.visibility = "hidden";
+      card.classList.add("is-dealing");
+      var out = small ? "34%" : "66%", opt = { duration: 950, fill: "both" };
+      var runs = [
+        node.animate([
+          { transform: "translate(0, 0) rotate(-2.5deg) scale(" + grow + ") rotateY(-180deg)", easing: "cubic-bezier(.3, 0, .3, 1)" },
+          { transform: "translate(" + out + ", -7%) rotate(9deg) scale(.98) rotateY(-125deg)", offset: .45, easing: "cubic-bezier(.4, 0, .2, 1)" },
+          { transform: "translate(-2%, 1%) rotate(-1deg) scale(1.05) rotateY(0deg)", offset: .86, easing: "ease-out" },
+          { transform: "translate(0, 0) rotate(1deg) scale(1) rotateY(0deg)" }
+        ], opt),
+        // pasa de detrás a delante cuando ya está fuera de la foto
+        node.animate([{ zIndex: 1 }, { zIndex: 1, offset: .44 }, { zIndex: 5, offset: .45 }, { zIndex: 5 }], opt),
+        old.animate([
+          { transform: "rotate(1deg) scale(1)", easing: FAST },
+          { transform: "translate(-7%, 1%) rotate(-5deg) scale(.97)", offset: .5, easing: FAST },
+          { transform: "rotate(-2.5deg) scale(" + grow + ")" }
+        ], opt),
+        old.animate([{ borderColor: "#fff" }, { borderColor: "#fff", offset: .35 }, { borderColor: "var(--area)", offset: .8 }, { borderColor: "var(--area)" }], opt),
+        tint.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1, offset: .8 }, { opacity: 1 }], opt)
+      ];
+      var done = false;
+      endDeal = function () {
+        if (done) return;
+        done = true; endDeal = null;
+        setPhoto(els.photo, src, 800); els.photo.alt = alt;
+        // la foto real puede tardar un instante en pintarse: la copia se retira cuando ya está lista
+        (els.photo.decode ? els.photo.decode() : Promise.resolve()).catch(function () {}).then(function () { node.remove(); });
+        runs.forEach(function (r, k) { if (k > 1) r.cancel(); });
+        tint.remove(); back.style.visibility = "";
+        if (!endDeal) card.classList.remove("is-dealing");
+      };
+      runs[0].onfinish = endDeal;
+    }
+
+    // descarga las fotos de las demás áreas en cuanto alguien se acerca al selector
+    var warmed = false;
+    function warm() {
+      if (warmed) return;
+      warmed = true;
+      AREAS.forEach(function (a) { var im = new Image(); im.sizes = els.photo.sizes; setPhoto(im, "assets/img/areas/" + a.photo + ".webp", 800); });
+    }
+    [tabsBox, select].forEach(function (el) { ["pointerenter", "focusin", "touchstart"].forEach(function (t) { el.addEventListener(t, warm, { passive: true }); }); });
 
     AREAS.forEach(function (a, i) {
       var b = document.createElement("button");
@@ -162,8 +218,9 @@
     select.addEventListener("change", function () { selectArea(Number(select.value), true); });
 
     function selectArea(i, animate) {
+      if (animate && i === current) return;
       current = i;
-      var a = AREAS[i];
+      var a = AREAS[i], src = "assets/img/areas/" + a.photo + ".webp", alt = "Equipo del área " + a.name;
       flip(false);
       function paint() {
         section.style.setProperty("--area", a.color);
@@ -184,7 +241,6 @@
         select.value = String(i);
       }
       if (animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        // 1) sale la foto actual hacia atrás; 2) cambia color y contenido; 3) entra la nueva desde atrás
         var token = ++changeId;
         section.style.setProperty("--area", a.color);          // el color se mezcla desde el primer instante
         Array.prototype.forEach.call(tabsBox.children, function (t, k) {
@@ -194,7 +250,10 @@
         clearTimeout(paintTimer);
         panel.classList.remove("is-entering");
         panel.classList.add("is-leaving");
-        shader.swap("assets/img/areas/" + a.photo + ".webp", "Equipo del área " + a.name, false);
+        // espera a que la foto esté lista (como mucho 0,6 s) para que la tarjeta no llegue vacía
+        var pre = new Image(), wait = new Promise(function (r) { setTimeout(r, 600); });
+        pre.sizes = els.photo.sizes; setPhoto(pre, src, 800);
+        Promise.race([pre.decode ? pre.decode().catch(function () {}) : wait, wait]).then(function () { if (token === changeId) deal(src, alt); });
         paintTimer = setTimeout(function () {
           if (token !== changeId) return;
           paint();
@@ -205,7 +264,7 @@
         }, 340);
       } else {
         paint();
-        shader.swap("assets/img/areas/" + a.photo + ".webp", "Equipo del área " + a.name, true);
+        setPhoto(els.photo, src, 800); els.photo.alt = alt;
       }
     }
     selectArea(0, false);
@@ -291,7 +350,6 @@
     frame.classList.add("shade");
     var next = document.createElement("img");
     next.sizes = img.sizes;
-    var full = opts.next ? 0 : 800;   // las fotos de área miden 800 px; en los retratos basta con 720
     next.className = "ph-next"; next.alt = ""; next.setAttribute("aria-hidden", "true");
     frame.appendChild(next);
     ["", "s2", "s3"].forEach(function (c) {
@@ -300,15 +358,15 @@
     var busy = false, pending = null, timer = null, visible = false, first = true;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function show(src, alt, instant) {
-      if (instant || reduce) { setPhoto(img, src, full); img.alt = alt; return Promise.resolve(); }
+      if (instant || reduce) { setPhoto(img, src); img.alt = alt; return Promise.resolve(); }
       return new Promise(function (done) {
-        var pre = new Image(); pre.sizes = img.sizes; setPhoto(pre, src, full);
+        var pre = new Image(); pre.sizes = img.sizes; setPhoto(pre, src);
         (pre.decode ? pre.decode() : Promise.resolve()).catch(function () {}).then(function () {
-          setPhoto(next, src, full);
+          setPhoto(next, src);
           frame.classList.add("is-shading");
           var fin = function () {
             frame.removeEventListener("transitionend", onEnd); clearTimeout(guard);
-            setPhoto(img, src, full); img.alt = alt;
+            setPhoto(img, src); img.alt = alt;
             frame.classList.add("no-t"); frame.classList.remove("is-shading"); void frame.offsetWidth; frame.classList.remove("no-t");
             done();
           };
@@ -342,9 +400,6 @@
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible && !busy) schedule(); else clearTimeout(timer); }, { threshold: 0.3 }).observe(frame);
     }
-    return {
-      swap: function (src, alt, instant) { if (instant) { setPhoto(img, src, full); img.alt = alt; } else go(src, alt); }
-    };
   }
 
   /* ---------- Barrido estilo Persona 5 ---------- */

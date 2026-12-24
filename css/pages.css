@@ -309,6 +309,7 @@
 .pub-featured-copy { display: grid; gap: .7rem; align-content: center; padding-bottom: 1.4rem; }
 .pub-featured-copy p { padding-inline: 1rem; max-width: 46ch; }
 .pub-featured h3 { font-size: var(--fs-h3); }
+.pub-featured-link { justify-self: start; margin: .3rem 1rem 0; border: 2px solid var(--ink); }
 @media (min-width: 800px) {
   .pub-featured { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .pub-featured .pub-img { border-bottom: 0; border-right: 2px solid var(--ink); aspect-ratio: auto; min-height: 18rem; }
