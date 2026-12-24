@@ -11,7 +11,7 @@ html.navidad .site-header { background: var(--header); }
 html.navidad .join-band { background: #6f0a0e; }
 html.navidad .site-footer { background: #4a0509; padding-bottom: 3.75rem; }   /* hueco para el botón ❄ */
 
-.xmas-toggle, .xmas-lights, .xmas-snow, .xmas-badge, .xmas-footer { display: none; }
+.xmas-toggle, .xmas-lights, .xmas-snow, .xmas-footer { display: none; }
 
 .xmas-toggle {
   display: grid; place-items: center; position: fixed; z-index: 90; left: .8rem; bottom: .8rem;
@@ -20,29 +20,34 @@ html.navidad .site-footer { background: #4a0509; padding-bottom: 3.75rem; }   /*
 }
 .xmas-toggle[aria-pressed="false"] { background: var(--header); color: #fff; border-color: #fff; opacity: .7; }
 
-/* guirnalda bajo el header: dos capas de focos que se turnan para parpadear */
-html.navidad .xmas-lights { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 26px; pointer-events: none; }
-.xmas-lights::before, .xmas-lights::after { content: ""; position: absolute; inset: 0; background-repeat: repeat-x; background-size: 120px 26px; }
-.xmas-lights::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26'%3E%3Cpath d='M0 2Q30 14 60 2T120 2' fill='none' stroke='%23f6c955' stroke-width='1.5'/%3E%3Cellipse cx='30' cy='15' rx='4.5' ry='7' fill='%23ff5a5f'/%3E%3C/svg%3E"); }
-.xmas-lights::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26'%3E%3Cellipse cx='90' cy='15' rx='4.5' ry='7' fill='%23ffe9a8'/%3E%3C/svg%3E"); }
+/* guirnalda bajo el header (tools/navidad_luces.py): base apagada y tres capas encendidas */
+html.navidad .xmas-lights { display: block; position: absolute; left: 0; right: 0; top: calc(100% - 17px); height: 76px; pointer-events: none;
+  background: url(../assets/navidad/luces-base.webp) repeat-x 0 0 / 480px 76px; }
+.xmas-lights span { position: absolute; inset: 0; background: repeat-x 0 0 / 480px 76px; opacity: .85; }
+.xmas-lights .g1 { background-image: url(../assets/navidad/luces-1.webp); }
+.xmas-lights .g2 { background-image: url(../assets/navidad/luces-2.webp); }
+.xmas-lights .g3 { background-image: url(../assets/navidad/luces-3.webp); }
+@media (max-width: 699px) {
+  html.navidad .xmas-lights { top: calc(100% - 13px); height: 57px; background-size: 360px 57px; }
+  .xmas-lights span { background-size: 360px 57px; }
+}
 
 /* nieve suave: una sola capa que solo se desplaza (sin trabajo para el hilo principal) */
-html.navidad .xmas-snow { display: block; position: fixed; inset: -240px 0 0 0; z-index: 80; pointer-events: none; opacity: .7;
+html.navidad .xmas-snow { display: block; position: fixed; inset: -240px 0 0 0; z-index: 40; pointer-events: none; opacity: .7;
   background-image: radial-gradient(2.5px 2.5px at 30px 40px, #fff 60%, transparent),
     radial-gradient(1.8px 1.8px at 150px 110px, #fff 60%, transparent),
     radial-gradient(3px 3px at 90px 200px, rgba(255,255,255,.8) 60%, transparent);
   background-size: 240px 240px; }
 
-html.navidad .hero { position: relative; }
-html.navidad .xmas-badge { display: block; position: absolute; z-index: 2; right: var(--gutter); top: calc(var(--header-h) + 2.25rem); width: clamp(6rem, 17vw, 15rem); height: auto; filter: drop-shadow(0 .4rem 1rem rgba(0,0,0,.5)); }
 html.navidad .footer-logo { display: none; }   /* en su lugar va el logo con luces */
 html.navidad .xmas-footer { display: block; width: clamp(6rem, 12vw, 9rem); height: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .xmas-lights::before { animation: xmas-blink 1.6s steps(1) infinite; }
-  .xmas-lights::after { animation: xmas-blink 1.6s steps(1) -.8s infinite; }
+  .xmas-lights span { animation: xmas-glow 2.4s ease-in-out infinite; }
+  .xmas-lights .g2 { animation-delay: -1.6s; }
+  .xmas-lights .g3 { animation-delay: -.8s; }
   .xmas-snow { animation: xmas-fall 14s linear infinite; }
 }
 @media (prefers-reduced-motion: reduce) { html.navidad .xmas-snow { display: none; } }
-@keyframes xmas-blink { 50% { opacity: .3; } }
+@keyframes xmas-glow { 0%, 100% { opacity: 1; } 45%, 65% { opacity: .06; } }
 @keyframes xmas-fall { to { transform: translateY(240px); } }

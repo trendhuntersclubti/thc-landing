@@ -32,10 +32,11 @@
       if (built) return;
       built = true;
       var header = document.querySelector(".site-header");
-      if (header) add(header, "div", "xmas-lights");
+      if (header) {
+        var strip = add(header, "div", "xmas-lights");
+        for (var i = 1; i <= 3; i++) add(strip, "span", "g" + i);   // tres grupos de focos que se turnan
+      }
       add(document.body, "div", "xmas-snow");
-      var hero = document.querySelector(".hero");
-      if (hero) logo(hero, "xmas-badge");
       var foot = document.querySelector(".footer-main");
       if (foot) logo(foot, "xmas-footer");
     }
