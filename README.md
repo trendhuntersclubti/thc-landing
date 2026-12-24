@@ -1,7 +1,7 @@
 # Trend Hunters USIL
 
 Web del club: HTML, CSS y JavaScript sin dependencias.
-Dirección prevista: https://trendhuntersclubti.github.io/thc-landing/
+Dirección: https://trendhunters.club/
 
 ## Ver en local
 

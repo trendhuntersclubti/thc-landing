@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pages
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE_URL = "https://trendhuntersclubti.github.io/thc-landing/"  # cambiar si se usa dominio propio
+SITE_URL = "https://trendhunters.club/"  # cambiar si se usa dominio propio
 JOIN_URL = "#"          # TODO: enlace real del formulario de inscripción
 INSTAGRAM_URL = "https://www.instagram.com/trendhunters.club/"
 LINKEDIN_URL = "https://www.linkedin.com/company/trendhuntersclub/"
