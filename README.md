@@ -26,6 +26,15 @@ Las páginas de `areas/`, `proyectos/`, `proyectos.html`, `publicaciones.html`, 
 
 Las áreas del inicio también están en la lista `AREAS` de `js/main.js`.
 
+## Carpetas
+
+    index.html, proyectos.html, publicaciones.html, 404.html   páginas
+    areas/, proyectos/      páginas interiores (generadas)
+    assets/                 fuentes, iconos, imágenes y logos que usa la web
+    css/, js/               estilos y comportamiento
+    tools/                  generador de páginas y de imágenes ligeras
+    _originales/            material local sin publicar (ignorado por git)
+
 ## Imágenes
 
 - Usar WebP. No subir originales (RAW, video, PSD): el repositorio es público.

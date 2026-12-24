@@ -1,16 +1,8 @@
-# Originales pesados: se optimizan con tools/optimize_assets.py
-Recursos/
-*.zip
-.DS_Store
+# Material local (originales, zips, scripts antiguos): no se publica
+/_originales/
+
 __pycache__/
-fondo index.jpeg
-portada_index.jpg
-
-recursos de trend/
+.DS_Store
+.vscode/
 *.zip
-
-1.jpg
-2.jpg
-3.jpg
-4.jpg
-5.jpg
+*.CR2
