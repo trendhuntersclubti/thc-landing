@@ -492,6 +492,7 @@
       var base = parseFloat(el.style.getPropertyValue("--r")) || 0;
       var s = { x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sc: 1, vsc: 0, tx: 0, ty: 0 };
       var held = false, hov = false, raf = 0, last = 0, tx = 0, ty = 0, ox = 0, oy = 0, cx = 0, cy = 0, pid = null;
+      var pressT = 0, downX = 0, downY = 0, HOLD = 110;
       var hp = { x: .5, y: .5 };
       var shk = { x: { dir: 0, ext: 0 }, y: { dir: 0, ext: 0 }, t: [] };
       Array.prototype.forEach.call(el.querySelectorAll("img"), function (im) { im.draggable = false; });
@@ -555,19 +556,39 @@
       el.addEventListener("pointerleave", function () { hov = false; });
       el.addEventListener("pointerdown", function (ev) {
         if (ev.button !== undefined && ev.button !== 0) return;
-        held = true; pid = ev.pointerId;
+        if (held || pressT) return;   // un segundo dedo no roba la carta
+        pid = ev.pointerId; cx = ev.clientX; cy = ev.clientY;
         try { el.setPointerCapture(pid); } catch (er) {}
-        cx = ev.clientX; cy = ev.clientY;
+        if (ev.pointerType !== "touch") { grab(); return; }
+        // Con el dedo: apoyarlo un instante (o empezar de lado) agarra la carta; un deslizamiento rápido mueve la página
+        downX = cx; downY = cy;
+        el.classList.add("is-press");
+        pressT = setTimeout(function () { grab(); if (navigator.vibrate) navigator.vibrate(15); }, HOLD);
+      });
+      function unpress() { clearTimeout(pressT); pressT = 0; el.classList.remove("is-press"); }
+      function grab() {
+        unpress();
+        held = true;
         ox = cx + window.pageXOffset - s.x; oy = cy + window.pageYOffset - s.y;
         tx = s.x; ty = s.y; s.vx = s.vy = 0;
         shk.x.dir = shk.y.dir = 0; shk.t.length = 0;
         el.classList.add("is-held", "is-flying");
         run();
-      });
+      }
+      // con la carta agarrada la página no se desplaza: se puede agitar en cualquier dirección
+      el.addEventListener("touchmove", function (ev) { if (held && ev.cancelable) ev.preventDefault(); }, { passive: false });
+      el.addEventListener("contextmenu", function (ev) { if (held || pressT) ev.preventDefault(); });
       el.addEventListener("pointermove", function (ev) {
         var r = el.getBoundingClientRect();
         hp.x = clamp((ev.clientX - r.left) / r.width, 0, 1); hp.y = clamp((ev.clientY - r.top) / r.height, 0, 1);
-        if (!held || ev.pointerId !== pid) return;
+        if (ev.pointerId !== pid) return;
+        if (pressT) {
+          var dx = Math.abs(ev.clientX - downX), dy = Math.abs(ev.clientY - downY);
+          cx = ev.clientX; cy = ev.clientY;
+          if (dx > 6 && dx > dy) grab(); else if (dy > 10) unpress();
+          return;
+        }
+        if (!held) return;
         cx = ev.clientX; cy = ev.clientY;
         shake(shk.x, cx); shake(shk.y, cy);
       });
@@ -588,7 +609,9 @@
         }
       }
       function release(ev) {
-        if (!held || (ev && ev.pointerId !== pid)) return;
+        if (ev && ev.pointerId !== pid) return;
+        unpress();
+        if (!held) return;
         held = false; el.classList.remove("is-held");
         if (!el.classList.contains("is-holo")) el.style.removeProperty("--heat");
         s.vr = s.r * -2 + clamp(s.vx * 0.01, -30, 30);
@@ -597,7 +620,7 @@
       }
       el.addEventListener("pointerup", release);
       el.addEventListener("pointercancel", release);
-      el.addEventListener("lostpointercapture", release);
+      el.addEventListener("lostpointercapture", function (ev) { if (ev.target === el) release(ev); });
       el.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
     });
   })();

@@ -75,15 +75,20 @@ body {
   overflow-x: hidden;
 }
 img, svg { max-width: 100%; display: block; }
-h1, h2, h3, p, ul, figure { margin: 0; }
-ul { padding: 0; list-style: none; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
 a { color: inherit; }
 button, select { font: inherit; color: inherit; }
 
 /* Sin selección accidental de texto ni arrastre de fotos (sobre todo al tocar en el móvil).
-   Los campos de formulario sí deben poder seleccionarse. */
+   Sí se puede copiar lo que alguien querría citar o buscar: textos y datos de proyectos,
+   publicaciones, descripciones de las áreas y las coordenadas. */
 html { -webkit-user-select: none; user-select: none; }
-input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
+input, textarea, [contenteditable],
+.project-title, .project-lead, .project-body p, .data-grid li, .findings li, .res-text, .credits dd,
+.pub-card h3, .pub-card p, .pub-featured h3, .pub-featured p, .activity-text p, .club-text, .coords {
+  -webkit-user-select: text; user-select: text;
+}
 img { -webkit-user-drag: none; -webkit-touch-callout: none; }
 section[id] { scroll-margin-top: var(--header-h); }
 
@@ -323,6 +328,8 @@ section[id] { scroll-margin-top: var(--header-h); }
 .coords {
   font-family: var(--font-mono); font-size: .62rem; line-height: 1.4; margin-top: 1.5rem; color: #333;
 }
+.coords a { display: inline-block; padding-block: .5rem; text-decoration: none; }
+.coords a:hover { text-decoration: underline; }
 @media (min-width: 860px) {
   .club-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
   .club-figure { width: 100%; justify-self: end; }
@@ -352,9 +359,11 @@ section[id] { scroll-margin-top: var(--header-h); }
 .featured-copy { display: grid; gap: clamp(.6rem, 1.5vw, 1rem); justify-items: start; }
 .meta { font-family: var(--font-mono); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--lime); }
 .meta span { margin-right: .6em; }
-.featured-copy > p:not(.meta) { max-width: 38ch; font-size: var(--fs-sm); }
+.featured-copy > p:not(.meta) { max-width: 40ch; font-size: clamp(1.05rem, .95rem + .5vw, 1.35rem); line-height: 1.5; }
+.featured-copy h3 { font-size: clamp(1.55rem, 1rem + 2.3vw, 3rem); }
+.featured-copy .meta { font-size: clamp(.8rem, .74rem + .25vw, 1rem); }
 @media (min-width: 860px) {
-  .featured-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+  .featured-grid { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); }
 }
 
 .project-cards { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); margin-top: clamp(1.5rem, 4vw, 3rem); }
@@ -753,6 +762,8 @@ html.p5-arrive::before { content: ""; position: fixed; inset: 0; background: var
 /* ---------- Fotos arrastrables (estilo cartas de Balatro) ---------- */
 .street li { position: relative; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
 .street li.is-flying { z-index: 30; }
+.street li.is-press { filter: brightness(1.08); }
+@media (pointer: coarse) { .street li.is-held { outline: 3px solid var(--lime); outline-offset: 3px; } }
 .street li.is-held { cursor: grabbing; box-shadow: .9rem 1.3rem 0 rgba(0,0,0,.22), 0 1.6rem 2.4rem rgba(0,0,0,.28); }
 .street li img { -webkit-user-drag: none; pointer-events: none; }
 
