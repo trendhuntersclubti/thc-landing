@@ -26,9 +26,8 @@ html.navidad .site-footer { background: #4a0509; padding-bottom: 3.75rem; }   /*
 /* la carta inquieta, medio escondida detrás de «Las encontramos» */
 html.navidad .club-copy { position: relative; isolation: isolate; }
 html.navidad .club-title { pointer-events: none; }   /* su caja ocupa todo el ancho y taparía la carta */
-html.navidad .xmas-mail { display: block; position: absolute; z-index: -1; width: 5.5rem; padding: 0; border: 0; background: none; cursor: pointer; }
-.xmas-mail svg { display: block; width: 100%; height: auto; transform: rotate(9deg); filter: drop-shadow(.2rem .3rem .25rem rgba(0,0,0,.4)); }
-.xmas-mail rect { stroke: #c9a45a; stroke-width: .6; }
+html.navidad .xmas-mail { display: block; position: absolute; z-index: -1; width: 5rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.xmas-mail svg { display: block; width: 100%; height: auto; transform: rotate(9deg); filter: drop-shadow(.2rem .3rem .25rem rgba(0,0,0,.35)); }
 .xmas-mail:hover svg { transform: rotate(4deg) scale(1.1); animation-play-state: paused; }
 
 html.navidad .hero { position: relative; }
@@ -41,6 +40,11 @@ html.navidad .xmas-greet { display: block; position: absolute; z-index: 2; margi
 /* suelto: lo mueve js/navidad.js */
 html.navidad .xmas-greet.is-loose { position: fixed; top: 0; left: 0; z-index: 85; cursor: grab; touch-action: none; will-change: transform; white-space: nowrap; }
 html.navidad .xmas-greet.is-loose:active { cursor: grabbing; }
+html.navidad .xmas-greet.is-shard { pointer-events: none; }
+.xmas-cracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke-linejoin: miter; }
+.xmas-cracks path { vector-effect: non-scaling-stroke; }
+.xmas-cracks .xc-dark { stroke: rgba(20, 0, 3, .85); stroke-width: 2.4px; }
+.xmas-cracks .xc-light { stroke: rgba(255, 255, 255, .75); stroke-width: .9px; transform: translate(.5px, .5px); }
 
 /* guirnalda bajo el header (tools/navidad_luces.py): base apagada y tres capas encendidas */
 html.navidad .xmas-lights { display: block; position: absolute; left: 0; right: 0; top: calc(100% - 17px); height: 76px; pointer-events: none;
@@ -95,10 +99,10 @@ html.navidad .xmas-footer { display: block; width: clamp(6rem, 12vw, 9rem); heig
 .xl-seal { position: absolute; z-index: 5; left: 50%; top: 23.6rem; width: 3.4rem; height: 3.4rem; margin-left: -1.7rem; border-radius: 50%;
   display: grid; place-items: center; font: 800 1rem var(--font-display); color: #6a4a0c;
   background: radial-gradient(circle at 35% 30%, #ffe9a8, #d9a62e 70%, #a67a18); box-shadow: 0 .2rem .5rem rgba(0,0,0,.4); }
-.xl-paper { position: absolute; z-index: 2; top: 0; left: 6%; right: 6%; height: 21rem; padding: 3rem 1.25rem 2.2rem; transform-origin: top;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; color: #3b0b0e;
+.xl-paper { position: absolute; z-index: 2; top: 0; left: 6%; right: 6%; height: 21rem; padding: 1.1rem 1.25rem 2.2rem; transform-origin: top;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .55rem; color: #3b0b0e;
   background: #fff8e8; border: .3rem double #d9a62e; border-radius: .6rem; }
-.xl-paper img { width: 5.25rem; height: auto; filter: drop-shadow(0 0 1px #7a5200) drop-shadow(0 0 2px #7a5200); }
+.xl-paper img { width: 5.25rem; height: auto; margin-bottom: 1.6rem; filter: drop-shadow(0 0 1px #7a5200) drop-shadow(0 0 2px #7a5200); }
 .xl-paper h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; line-height: 1.2; color: #a80f17; }
 .xl-paper h2 span { display: block; font-size: .72em; color: #025140; margin-top: .35rem; }
 .xl-paper p { margin: 0; font-size: .95rem; line-height: 1.4; }
@@ -127,3 +131,9 @@ html.navidad .xmas-footer { display: block; width: clamp(6rem, 12vw, 9rem); heig
 .xl-flap { transform: rotateX(180deg); z-index: 0; }
 .xl-seal { opacity: 0; }
 @media (max-height: 640px) { .xmas-letter .xl-stage { zoom: .8; } }
+
+/* móvil: sobre más pequeño y el año en la misma línea */
+@media (max-width: 700px) {
+  html.navidad .xmas-mail { width: 3.5rem; }
+  .xl-paper h2 { font-size: 1.2rem; }
+}

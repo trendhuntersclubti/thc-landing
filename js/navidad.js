@@ -13,8 +13,10 @@
 
   var ICON_COPO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.3 10.4l3.4-.9-.9-3.4M20.7 13.6l-3.4.9.9 3.4M5.8 17.9l.9-3.4-3.4-.9M18.2 6.1l-.9 3.4 3.4.9"/></svg>';
-  var ICON_CARTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="#fff6df"/>' +
-    '<path d="m2.6 6.4 9.4 7 9.4-7" fill="none" stroke="#c9a45a" stroke-width="1.4"/><circle cx="12" cy="13.2" r="2.7" fill="#c0141c"/></svg>';
+  // sobre rojo con sello dorado, como el que se abre
+  var ICON_CARTA = '<svg viewBox="0 0 48 34" aria-hidden="true"><rect x="1" y="1" width="46" height="32" rx="3" fill="#b3121a" stroke="#f6c955" stroke-width="1.5"/>' +
+    '<path d="M2 32 19 18M46 32 29 18" stroke="#7d0b11" stroke-width="1.5"/><path d="M2 2.5 24 21 46 2.5Z" fill="#d0222b" stroke="#7d0b11" stroke-width="1"/>' +
+    '<circle cx="24" cy="20" r="6" fill="#f6c955" stroke="#a67a18" stroke-width="1.2"/></svg>';
 
   /* ---------- Nieve: copos sueltos con tres profundidades y vaivén ---------- */
   function Snow() {
@@ -67,6 +69,63 @@
   function Sign(el) {
     var G = 2400, BOUNCE = .38, FRICTION = .45;
     var w, h, I, x, y, a, vx = 0, vy = 0, va = 0, raf = 0, last = 0, still = 0, drag = null, loose = false;
+    var HITS = window.matchMedia("(pointer: coarse), (max-width: 700px)").matches ? 35 : 50, hits = 0, hitAt = 0, armed = true, broken = false, cracks = null, scrolled = 0;
+    // grietas en un lienzo de 100×40: aparece una nueva cada cinco golpes
+    var CRACKS = ["M0 9 13 15 18 12 27 22", "M100 30 86 24 83 29 72 21", "M46 0 49 11 43 17 47 25", "M62 40 58 29 66 23 63 15",
+      "M27 22 36 24 39 33 37 40", "M72 21 70 9 77 5 78 0", "M18 12 16 0M13 15 6 27 9 40", "M86 24 93 14 100 12M83 29 88 40",
+      "M47 25 55 27 58 29 M43 17 31 8 33 0", "M63 15 70 9M49 11 58 6 M39 33 49 35 52 40"];
+    function hit(speed) {
+      var now = performance.now();
+      if (!armed || speed < 260 || now - hitAt < 140) return;   // un roce no cuenta
+      hitAt = now; hits++;
+      el.setAttribute("data-golpes", hits);
+      var n = Math.ceil(hits / (HITS / CRACKS.length));
+      while (cracks.childNodes.length < n * 2) {
+        var d = CRACKS[cracks.childNodes.length / 2];
+        ["xc-dark", "xc-light"].forEach(function (cls) {
+          var path = document.createElementNS(cracks.namespaceURI, "path");
+          path.setAttribute("d", d); path.setAttribute("class", cls);
+          cracks.appendChild(path);
+        });
+      }
+      if (hits >= HITS) broken = true;
+    }
+    // se parte en triángulos irregulares que salen despedidos
+    function shatter() {
+      var COLS = 6, ROWS = 2, pts = [], pieces = [], i, j;
+      for (j = 0; j <= ROWS; j++) for (i = 0; i <= COLS; i++) {
+        pts.push([(i + (i % COLS ? (Math.random() - .5) * .6 : 0)) * w / COLS, (j + (j % ROWS ? (Math.random() - .5) * .6 : 0)) * h / ROWS]);
+      }
+      for (j = 0; j < ROWS; j++) for (i = 0; i < COLS; i++) {
+        var p = j * (COLS + 1) + i, q = p + COLS + 1;
+        [[p, p + 1, q + 1], [p, q + 1, q]].forEach(function (tri) {
+          var v = tri.map(function (k) { return pts[k]; });
+          var cx = (v[0][0] + v[1][0] + v[2][0]) / 3, cy = (v[0][1] + v[1][1] + v[2][1]) / 3;
+          var c = Math.cos(a), s = Math.sin(a), rx = (cx - w / 2) * c - (cy - h / 2) * s, ry = (cx - w / 2) * s + (cy - h / 2) * c;
+          var bit = el.cloneNode(true);
+          bit.removeAttribute("data-golpes"); bit.setAttribute("aria-hidden", "true"); bit.tabIndex = -1;
+          bit.classList.add("is-shard");
+          bit.style.width = w + "px"; bit.style.height = h + "px";
+          bit.style.transformOrigin = cx + "px " + cy + "px";
+          bit.style.clipPath = "polygon(" + v.map(function (m) { return m[0] + "px " + m[1] + "px"; }).join(",") + ")";
+          document.body.appendChild(bit);
+          pieces.push({ el: bit, cx: cx, cy: cy, x: x + rx, y: y + ry, a: a,
+            vx: rx * 5 + (Math.random() - .5) * 300, vy: ry * 9 - 250 - Math.random() * 450, va: (Math.random() - .5) * 14 });
+        });
+      }
+      el.remove();
+      var t0 = performance.now(), prev = t0;
+      (function fall(now) {
+        var dt = Math.max(0, Math.min((now - prev) / 1000, 1 / 30)), age = (now - t0) / 1000; prev = Math.max(now, prev);
+        pieces.forEach(function (b) {
+          b.vy += G * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+          b.el.style.transform = "translate(" + (b.x - b.cx) + "px," + (b.y - b.cy) + "px) rotate(" + b.a + "rad)";
+          b.el.style.opacity = Math.max(0, Math.min(1, 2.2 - age));
+        });
+        if (age < 2.2) requestAnimationFrame(fall);
+        else pieces.forEach(function (b) { b.el.remove(); });
+      })(t0);
+    }
     function loosen() {
       if (loose) return;
       loose = true;
@@ -74,7 +133,10 @@
       w = el.offsetWidth; h = el.offsetHeight; I = (w * w + h * h) / 12;
       x = box.left + box.width / 2; y = box.top + box.height / 2; a = -2 * Math.PI / 180;
       el.classList.add("is-loose");
+      el.insertAdjacentHTML("beforeend", '<svg class="xmas-cracks" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg>');
+      cracks = el.lastChild;
       document.body.appendChild(el);
+      scrolled = window.scrollY;
       vx = 60; vy = -250; va = 1.8;
       wake();
     }
@@ -100,6 +162,7 @@
           x += nx * depth * .4; y += ny * depth * .4;
           var px = vx - va * ry, py = vy + va * rx, vn = px * nx + py * ny;
           if (vn >= 0) return;
+          hit(-vn);
           var rn = rx * ny - ry * nx, j = -(1 + (vn < -120 ? BOUNCE : 0)) * vn / (1 + rn * rn / I);
           vx += j * nx; vy += j * ny; va += rn * j / I;
           var tx = -ny, ty = nx, rt = rx * ty - ry * tx;
@@ -116,16 +179,18 @@
       last = now;
       for (var i = 0; i < 4; i++) touching = step(dt / 4) || touching;
       paint();
+      if (broken) { raf = 0; shatter(); return; }
       still = !drag && touching && Math.abs(vx) + Math.abs(vy) < 30 && Math.abs(va) < .15 ? still + 1 : 0;
       raf = still > 30 ? 0 : requestAnimationFrame(frame);   // quieto: deja de calcular
     }
-    function wake() { still = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function wake() { if (broken) return; still = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
     el.addEventListener("click", function () { loosen(); });
     el.addEventListener("pointerdown", function (e) {
       if (!loose) return;
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
       var c = Math.cos(a), s = Math.sin(a), dx = e.clientX - x, dy = e.clientY - y;
+      armed = true;
       drag = { x: e.clientX, y: e.clientY, lx: dx * c + dy * s, ly: -dx * s + dy * c };
       wake();
     });
@@ -134,6 +199,17 @@
     el.addEventListener("pointerup", release);
     el.addEventListener("pointercancel", release);
     window.addEventListener("resize", function () { if (loose) wake(); });
+    // al bajar por la página, la inercia lo levanta; esos rebotes no cuentan como golpes
+    window.addEventListener("scroll", function () {
+      if (!loose || broken || drag) return;
+      var d = window.scrollY - scrolled;
+      scrolled = window.scrollY;
+      if (!d) return;
+      armed = false;
+      vy = Math.max(-950, Math.min(700, vy - d * 4));
+      va += (Math.random() - .5) * Math.min(Math.abs(d), 80) / 25;
+      wake();
+    }, { passive: true });
   }
 
   function setup() {
@@ -155,21 +231,19 @@
     }
     var btn = button(document.body, "xmas-btn xmas-toggle", ICON_COPO, "Modo navideño");
 
-    // la carta asoma por detrás del titular; al abrirla desaparece y no vuelve (se recuerda en el navegador)
+    // la carta asoma por detrás del titular; al abrirla desaparece hasta que se recargue la página
     function hideLetter() {
-      var SEEN = "th-carta-" + ANIO, box = document.querySelector(".club-copy"), mark = document.querySelector(".club-title .hl > span");
-      try { if (localStorage.getItem(SEEN)) return; } catch (e) {}
+      var box = document.querySelector(".club-copy"), mark = document.querySelector(".club-title .hl > span");
       if (!box || !mark) return;
       var mail = button(box, "xmas-mail", ICON_CARTA, "Abrir la carta de Navidad");
       function place() {
-        mail.style.left = (mark.offsetLeft + mark.offsetWidth - 26) + "px";
-        mail.style.top = (mark.offsetTop + mark.offsetHeight - 78) + "px";
+        mail.style.left = (mark.offsetLeft + mark.offsetWidth - mail.offsetWidth * .14) + "px";
+        mail.style.top = (mark.offsetTop + mark.offsetHeight - mail.offsetHeight - 14) + "px";
       }
       place();
       if ("ResizeObserver" in window) new ResizeObserver(place).observe(mark);
       window.addEventListener("resize", place);
       mail.addEventListener("click", function () {
-        try { localStorage.setItem(SEEN, "1"); } catch (e) {}
         letter().showModal();
         celebrate();
         mail.remove();
