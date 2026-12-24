@@ -79,6 +79,12 @@ h1, h2, h3, p, ul, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: inherit; }
 button, select { font: inherit; color: inherit; }
+
+/* Sin selección accidental de texto ni arrastre de fotos (sobre todo al tocar en el móvil).
+   Los campos de formulario sí deben poder seleccionarse. */
+html { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
+img { -webkit-user-drag: none; -webkit-touch-callout: none; }
 section[id] { scroll-margin-top: var(--header-h); }
 
 .container {
