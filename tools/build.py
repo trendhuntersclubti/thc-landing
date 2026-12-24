@@ -104,6 +104,9 @@ def footer(root, page):
   </footer>'''
 
 
+OG_IMAGE = "assets/navidad/og.jpg"  # imagen al compartir. Pasadas las fiestas: "assets/img/og.jpg"
+
+
 def seo(html, rel):
     """canonical + Open Graph a partir del <title> y la descripción de cada página."""
     title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
@@ -115,7 +118,7 @@ def seo(html, rel):
             f'<meta property="og:title" content="{title}">',
             f'<meta property="og:description" content="{desc}">',
             f'<meta property="og:url" content="{url}">',
-            f'<meta property="og:image" content="{SITE_URL}assets/img/og.jpg">',
+            f'<meta property="og:image" content="{SITE_URL}{OG_IMAGE}">',
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
             '<meta name="twitter:card" content="summary_large_image">']

@@ -11,14 +11,24 @@ html.navidad .site-header { background: var(--header); }
 html.navidad .join-band { background: #6f0a0e; }
 html.navidad .site-footer { background: #4a0509; padding-bottom: 3.75rem; }   /* hueco para el botón ❄ */
 
-.xmas-toggle, .xmas-lights, .xmas-snow, .xmas-footer { display: none; }
+.xmas-btn, .xmas-lights, .xmas-snow, .xmas-greet, .xmas-footer { display: none; }
 
-.xmas-toggle {
-  display: grid; place-items: center; position: fixed; z-index: 90; left: .8rem; bottom: .8rem;
-  width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer; font-size: 1.25rem; line-height: 1;
+/* botones ❄ y carta, abajo a la izquierda */
+.xmas-btn {
+  display: grid; place-items: center; position: fixed; z-index: 90; bottom: .8rem; padding: 0;
+  width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer;
   background: #4a0509; color: #f6c955; border: 2px solid #f6c955;
 }
+.xmas-btn svg { width: 1.6rem; height: 1.6rem; }
+.xmas-toggle { display: grid; left: .8rem; }
 .xmas-toggle[aria-pressed="false"] { background: var(--header); color: #fff; border-color: #fff; opacity: .7; }
+html.navidad .xmas-mail { display: grid; left: 4.1rem; }
+
+html.navidad .hero { position: relative; }
+html.navidad .xmas-greet { display: block; position: absolute; z-index: 2; margin: 0; top: 4.25rem; left: var(--gutter);
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(.85rem, .6rem + 1vw, 1.5rem);
+  color: #fff; background: #8e0b12; border: 2px solid #f6c955; padding: .55em 1em; transform: rotate(-2deg);
+  box-shadow: .3rem .3rem 0 rgba(0,0,0,.45); }
 
 /* guirnalda bajo el header (tools/navidad_luces.py): base apagada y tres capas encendidas */
 html.navidad .xmas-lights { display: block; position: absolute; left: 0; right: 0; top: calc(100% - 17px); height: 76px; pointer-events: none;
@@ -32,12 +42,8 @@ html.navidad .xmas-lights { display: block; position: absolute; left: 0; right: 
   .xmas-lights span { background-size: 360px 57px; }
 }
 
-/* nieve suave: una sola capa que solo se desplaza (sin trabajo para el hilo principal) */
-html.navidad .xmas-snow { display: block; position: fixed; inset: -240px 0 0 0; z-index: 40; pointer-events: none; opacity: .7;
-  background-image: radial-gradient(2.5px 2.5px at 30px 40px, #fff 60%, transparent),
-    radial-gradient(1.8px 1.8px at 150px 110px, #fff 60%, transparent),
-    radial-gradient(3px 3px at 90px 200px, rgba(255,255,255,.8) 60%, transparent);
-  background-size: 240px 240px; }
+/* nieve: la dibuja js/navidad.js */
+html.navidad .xmas-snow { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
 
 html.navidad .footer-logo { display: none; }   /* en su lugar va el logo con luces */
 html.navidad .xmas-footer { display: block; width: clamp(6rem, 12vw, 9rem); height: auto; }
@@ -46,8 +52,61 @@ html.navidad .xmas-footer { display: block; width: clamp(6rem, 12vw, 9rem); heig
   .xmas-lights span { animation: xmas-glow 2.4s ease-in-out infinite; }
   .xmas-lights .g2 { animation-delay: -1.6s; }
   .xmas-lights .g3 { animation-delay: -.8s; }
-  .xmas-snow { animation: xmas-fall 14s linear infinite; }
+  html.xmas-party .xmas-lights span { animation-duration: .6s; }
+  html.xmas-party .xmas-lights .g2 { animation-delay: -.4s; }
+  html.xmas-party .xmas-lights .g3 { animation-delay: -.2s; }
+  .xmas-mail svg { animation: xmas-hop 2.6s ease-in-out infinite; }
 }
-@media (prefers-reduced-motion: reduce) { html.navidad .xmas-snow { display: none; } }
 @keyframes xmas-glow { 0%, 100% { opacity: 1; } 45%, 65% { opacity: .06; } }
-@keyframes xmas-fall { to { transform: translateY(240px); } }
+@keyframes xmas-hop {
+  0%, 55%, 100% { transform: translateY(0) rotate(0); }
+  65% { transform: translateY(-9px) rotate(-10deg); }
+  75% { transform: translateY(0) rotate(7deg); }
+  83% { transform: translateY(-5px) rotate(-5deg); }
+  91% { transform: translateY(0) rotate(0); }
+}
+
+/* ---------- La carta: el sobre cae, se abre la solapa y sale la tarjeta ---------- */
+.xmas-letter { border: 0; padding: 0; background: transparent; width: min(92vw, 26rem); max-width: none; max-height: 100dvh; overflow: hidden auto; text-align: center; }
+.xmas-letter::backdrop { background: rgba(20, 0, 3, .82); }
+.xl-stage { position: relative; height: 32rem; perspective: 900px; }
+.xl-back, .xl-front, .xl-flap { position: absolute; left: 0; right: 0; }
+.xl-back { bottom: 0; height: 15rem; background: #7d0b11; border-radius: .5rem; z-index: 1; }
+.xl-front { bottom: 0; height: 15rem; z-index: 3; border-radius: 0 0 .5rem .5rem;
+  background: linear-gradient(180deg, #c0141c, #930d14); clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%); }
+.xl-flap { top: 17rem; height: 8.6rem; z-index: 4; transform-origin: top; background: #ab1119; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.xl-seal { position: absolute; z-index: 5; left: 50%; top: 23.6rem; width: 3.4rem; height: 3.4rem; margin-left: -1.7rem; border-radius: 50%;
+  display: grid; place-items: center; font: 800 1rem var(--font-display); color: #6a4a0c;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #d9a62e 70%, #a67a18); box-shadow: 0 .2rem .5rem rgba(0,0,0,.4); }
+.xl-paper { position: absolute; z-index: 2; top: 0; left: 6%; right: 6%; height: 21rem; padding: 1.1rem 1.25rem 4.5rem; transform-origin: top;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; color: #3b0b0e;
+  background: #fff8e8; border: .3rem double #d9a62e; border-radius: .6rem; }
+.xl-paper img { width: 5.25rem; height: auto; filter: drop-shadow(0 0 1px #7a5200) drop-shadow(0 0 2px #7a5200); }
+.xl-paper h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; line-height: 1.2; color: #a80f17; }
+.xl-paper h2 span { display: block; font-size: .72em; color: #025140; margin-top: .35rem; }
+.xl-paper p { margin: 0; font-size: .95rem; line-height: 1.4; }
+.xl-paper .xl-sign { font-weight: 700; color: #025140; }
+.xl-close { margin-top: 1rem; cursor: pointer; font: 700 .9rem var(--font-body); padding: .65em 1.6em; background: #f6c955; color: #3b0b0e; border: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-letter[open] .xl-stage { animation: xl-drop .6s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .xmas-letter[open] .xl-seal { animation: xl-seal .45s .75s ease-in both; }
+  .xmas-letter[open] .xl-flap { animation: xl-flap .6s 1.05s ease-in-out both; }
+  .xmas-letter[open] .xl-paper { animation: xl-rise 1s 1.6s cubic-bezier(.25, 1.25, .4, 1) both; }
+  .xmas-letter[open] .xl-close { animation: xl-fade .4s 2.4s both; }
+}
+@media (prefers-reduced-motion: reduce) { .xl-flap { transform: rotateX(180deg); z-index: 0; } .xl-seal { display: none; } }
+@keyframes xl-drop { from { transform: translateY(-3rem) rotate(-6deg) scale(.8); opacity: 0; } }
+@keyframes xl-seal { from { opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+@keyframes xl-flap {
+  0% { transform: rotateX(0); z-index: 4; }
+  50% { z-index: 4; }
+  51%, 100% { z-index: 0; }
+  100% { transform: rotateX(180deg); }
+}
+@keyframes xl-rise { from { transform: translateY(18rem) scaleY(.55); } }
+@keyframes xl-fade { from { opacity: 0; } }
+/* el estado final de las animaciones también vale sin ellas */
+.xl-flap { transform: rotateX(180deg); z-index: 0; }
+.xl-seal { opacity: 0; }
+@media (max-height: 640px) { .xmas-letter .xl-stage { zoom: .8; } }
