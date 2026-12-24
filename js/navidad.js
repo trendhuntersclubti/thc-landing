@@ -225,7 +225,7 @@
     }
     function button(parent, cls, html, label) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "xmas-btn " + cls; b.title = label;
+      b.type = "button"; b.className = cls; b.title = label;
       b.innerHTML = html + '<span class="sr-only">' + label + "</span>";
       parent.appendChild(b); return b;
     }
