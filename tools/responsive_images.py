@@ -3,7 +3,7 @@
     python3 tools/responsive_images.py && python3 tools/build.py
 """
 from pathlib import Path
-from PIL import Image
+from PIL import Image, features
 
 IMG = Path(__file__).resolve().parent.parent / "assets" / "img"
 WIDTHS = (400, 720)
@@ -26,5 +26,6 @@ for i in range(1, 5):
         cw = round(im.height * 0.65)
         x = (im.width - cw) // 2
         m = im.convert("RGB").crop((x, 0, x + cw, im.height)).resize((780, 1200), Image.LANCZOS)
-        m.save(IMG / "hero" / f"{i}-m.avif", "AVIF", quality=45, speed=3)
+        if features.check("avif"):  # sin soporte AVIF se conserva el que ya existe
+            m.save(IMG / "hero" / f"{i}-m.avif", "AVIF", quality=45, speed=3)
         m.save(IMG / "hero" / f"{i}-m.webp", "WEBP", quality=60, method=6)   # respaldo sin AVIF

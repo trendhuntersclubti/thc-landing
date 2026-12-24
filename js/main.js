@@ -197,6 +197,7 @@
       b.setAttribute("role", "tab");
       b.setAttribute("aria-controls", "area-panel");
       b.textContent = a.name;
+      b.style.setProperty("--area", a.color);   // hover y selección con el color de su área, no el de la actual
       b.addEventListener("click", function () { selectArea(i, true); });
       tabsBox.appendChild(b);
 
@@ -292,25 +293,23 @@
   }
 
   /* ---------- "El club": retratos que cambian por otros integrantes ---------- */
-  var streetImgs = document.querySelectorAll(".street .street-ph img");
-  if (streetImgs.length) {
-    var BASE = "assets/img/club/fotos/fotos-transicion/", shown = {}, PHOTOS = memberPhotos(), cursor = streetImgs.length;
-    Array.prototype.forEach.call(streetImgs, function (im, k) {
-      shown[k] = im.getAttribute("src");
-      PhotoShader(im, {
-        interval: 5200, delay: 2600 + k * 1300,
-        onChange: function (src) { shown[k] = src; },
-        // siguiente número de la lista (01, 02, 03…): vuelve a 01 al llegar al final y se salta las que ya se ven
-        next: function () {
-          var used = Object.keys(shown).map(function (x) { return shown[x]; }), src;
-          for (var t = 0; t < PHOTOS.length; t++) {
-            src = BASE + PHOTOS[cursor % PHOTOS.length] + ".webp"; cursor++;
-            if (used.indexOf(src) === -1) return { src: src, alt: MEMBER_ALT };
-          }
-          return null;
-        }
-      });
-    });
+  var street = document.querySelector(".street");
+  if (street && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    // Un solo reloj para las cuatro: cambian por turnos (1ª, 2ª, 3ª, 4ª) y cada una recibe la siguiente
+    // foto de la lista. Así siempre se ven cuatro seguidas y una foto tarda en volver lo máximo posible.
+    var BASE = "assets/img/club/fotos/fotos-transicion/", PHOTOS = memberPhotos();
+    var shaders = Array.prototype.map.call(street.querySelectorAll(".street-ph img"), PhotoShader);
+    var turn = 0, cursor = shaders.length, clock = null;
+    var tick = function () {
+      if (!document.hidden) {
+        shaders[turn++ % shaders.length](BASE + PHOTOS[cursor++ % PHOTOS.length] + ".webp", MEMBER_ALT);
+      }
+      clock = setTimeout(tick, 1500);
+    };
+    new IntersectionObserver(function (en) {
+      clearTimeout(clock);
+      if (en[0].isIntersecting) clock = setTimeout(tick, 2600);
+    }, { threshold: 0.3 }).observe(street);
   }
 
   /* ---------- Filtros de proyectos ---------- */
@@ -335,7 +334,7 @@
   /* ---------- Shader diagonal en fotos (estilo Persona 5) ---------- */
   var MEMBER_ALT = "Integrante de Trend Hunters en las calles de Lima";
   function memberPhotos() {
-    return ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"];   // orden fijo del ciclo
+    return ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"];   // orden fijo del ciclo
   }
   // versiones ligeras de cada foto (tools/responsive_images.py); "full" es el ancho del original si interesa incluirlo
   function setPhoto(img, src, full) {
@@ -343,9 +342,8 @@
     img.srcset = base + "-400.webp 400w, " + base + "-720.webp 720w" + (full ? ", " + src + " " + full + "w" : "");
     img.src = src;
   }
-  // opts.next(): devuelve {src, alt} de la siguiente foto del ciclo, o null si la foto no rota por sí sola
-  function PhotoShader(img, opts) {
-    opts = opts || {};
+  // Devuelve show(src, alt): cambia la foto del marco con un corte diagonal
+  function PhotoShader(img) {
     var frame = img.parentElement;
     frame.classList.add("shade");
     var next = document.createElement("img");
@@ -355,51 +353,21 @@
     ["", "s2", "s3"].forEach(function (c) {
       var sl = document.createElement("span"); sl.className = "ph-slash " + c; sl.setAttribute("aria-hidden", "true"); frame.appendChild(sl);
     });
-    var busy = false, pending = null, timer = null, visible = false, first = true;
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function show(src, alt, instant) {
-      if (instant || reduce) { setPhoto(img, src); img.alt = alt; return Promise.resolve(); }
-      return new Promise(function (done) {
-        var pre = new Image(); pre.sizes = img.sizes; setPhoto(pre, src);
-        (pre.decode ? pre.decode() : Promise.resolve()).catch(function () {}).then(function () {
-          setPhoto(next, src);
-          frame.classList.add("is-shading");
-          var fin = function () {
-            frame.removeEventListener("transitionend", onEnd); clearTimeout(guard);
-            setPhoto(img, src); img.alt = alt;
-            frame.classList.add("no-t"); frame.classList.remove("is-shading"); void frame.offsetWidth; frame.classList.remove("no-t");
-            done();
-          };
-          var onEnd = function (e) { if (e.propertyName === "--p") fin(); };
-          var guard = setTimeout(fin, 1300);
-          frame.addEventListener("transitionend", onEnd);
-        });
+    return function (src, alt) {
+      var pre = new Image(); pre.sizes = img.sizes; setPhoto(pre, src);
+      (pre.decode ? pre.decode() : Promise.resolve()).catch(function () {}).then(function () {
+        setPhoto(next, src);
+        frame.classList.add("is-shading");
+        var fin = function () {
+          frame.removeEventListener("transitionend", onEnd); clearTimeout(guard);
+          setPhoto(img, src); img.alt = alt;
+          frame.classList.add("no-t"); frame.classList.remove("is-shading"); void frame.offsetWidth; frame.classList.remove("no-t");
+        };
+        var onEnd = function (e) { if (e.propertyName === "--p") fin(); };
+        var guard = setTimeout(fin, 1300);
+        frame.addEventListener("transitionend", onEnd);
       });
-    }
-    function go(src, alt) {
-      pending = { src: src, alt: alt };
-      if (busy) return;
-      busy = true;
-      (function run() {
-        var job = pending; pending = null;
-        if (opts.onChange) opts.onChange(job.src);
-        show(job.src, job.alt).then(function () { if (pending) run(); else { busy = false; schedule(); } });
-      })();
-    }
-    function schedule() {
-      clearTimeout(timer);
-      if (reduce || !visible || !opts.next) return;
-      var wait = first ? (opts.delay || opts.interval || 4600) : (opts.interval || 4600);
-      timer = setTimeout(function () {
-        if (document.hidden) { schedule(); return; }
-        first = false;
-        var n = opts.next();
-        if (n) go(n.src, n.alt); else schedule();
-      }, wait);
-    }
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible && !busy) schedule(); else clearTimeout(timer); }, { threshold: 0.3 }).observe(frame);
-    }
+    };
   }
 
   /* ---------- Barrido estilo Persona 5 ---------- */

@@ -9,10 +9,10 @@ PHOTO = lambda path: ("cover-photo", [path])
 PROJECTS = [
     dict(slug="doomsday", cat="investigacion", cat_label="Investigación", fecha="Diciembre 2026",
          title="¿Por qué todos hablan de Doomsday?",
-         lead="Ocho razones por las que Avengers: Doomsday dominó la conversación y el mercado antes de llegar al cine.",
+         lead="Cómo Avengers: Doomsday dominó la conversación y el mercado antes de llegar al cine.",
          cover=PHOTO("assets/img/club/carrusel-doom/portada.webp"),
          context="La película junta a los Avengers, los X-Men y Los 4 Fantásticos, con Robert Downey Jr. como villano. Quisimos entender cómo una película se vuelve tendencia meses antes del estreno.",
-         project="Revisamos preventas, tráileres, alianzas con marcas y productos de colección, y los ordenamos en ocho razones. Cerramos con una votación en los comentarios: ¿qué marca lo hizo mejor?",
+         project="Revisamos preventas, tráileres, alianzas con marcas y productos de colección para entender qué empujó la conversación. Cerramos con una votación en los comentarios de Instagram: ¿qué marca lo hizo mejor?",
          result="Un trend se arma con cuatro piezas: urgencia, récord, meme y objeto. Doomsday juntó los cuatro antes de llegar al cine.",
          datos=[("563 M", "vistas del tráiler final en sus primeras 24 horas; solo Spider-Man: Brand New Day (718,6 M) lo supera"),
                 ("< 1 hora", "bastó para agotar varias funciones en la primera preventa, el 28 de septiembre; cayeron las webs de Cineplanet y Cinemark"),

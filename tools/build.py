@@ -32,11 +32,14 @@ NAV = [  # (clave, texto, destino relativo a la raíz)
 ]
 
 
+NO_JOIN = {"proyectos", "publicaciones"}  # páginas sin "Únete" (ni en el menú ni la banda)
+
+
 def header(root, page):
     items = []
     for key, label, href in NAV:
-        if key == "unete" and page == "proyectos":
-            continue  # convocatoria cerrada: sin ancla a la banda en Proyectos
+        if key == "unete" and page in NO_JOIN:
+            continue  # sin banda "Únete" no hay enlace a ella
         target = href if href.startswith("#") else root + href
         cur = ' aria-current="page"' if key == page else ""
         items.append(f'          <li><a href="{target}"{cur}>{label}</a></li>')
@@ -62,8 +65,8 @@ def header(root, page):
 
 
 def band(root, page):
-    if page == "proyectos":
-        return ""  # Proyectos no lleva la banda "Únete"
+    if page in NO_JOIN:
+        return ""
     return f'''<section class="join-band" id="unete" aria-labelledby="band-title">
     <div class="container join-band-inner">
       <h2 id="band-title" class="band-title">Únete al club</h2>
