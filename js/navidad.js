@@ -195,7 +195,7 @@
       wake();
     });
     el.addEventListener("pointermove", function (e) { if (drag) { drag.x = e.clientX; drag.y = e.clientY; } });
-    function release() { drag = null; wake(); }
+    function release() { if (!drag) return; drag = null; wake(); }   // sin agarre no hay física (p. ej. al mantener pulsado)
     el.addEventListener("pointerup", release);
     el.addEventListener("pointercancel", release);
     window.addEventListener("resize", function () { if (loose) wake(); });
