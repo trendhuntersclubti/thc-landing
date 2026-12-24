@@ -44,7 +44,9 @@ def header(root, page):
         cur = ' aria-current="page"' if key == page else ""
         items.append(f'          <li><a href="{target}"{cur}>{label}</a></li>')
     nav = "\n".join(items)
-    return f'''<header class="site-header" id="top">
+    return f'''<link rel="stylesheet" href="{root}css/navidad.css">
+  <script src="{root}js/navidad.js"></script>
+  <header class="site-header" id="top">
     <div class="header-inner">
       <a class="brand" href="{root}index.html" aria-label="Trend Hunters USIL, inicio">
         <img src="{root}assets/logos/logo.svg" alt="Trend Hunters USIL" width="223" height="203">
@@ -209,7 +211,7 @@ def asset_hash(rel):
 
 def version_assets():
     """Añade ?v=<hash> a CSS y JS para invalidar la caché solo cuando cambian."""
-    pattern = re.compile(r'((?:href|src)=")((?:\.\./)?)(css/[\w.-]+\.css|js/main\.js)(?:\?v=\w+)?"')
+    pattern = re.compile(r'((?:href|src)=")((?:\.\./)?)(css/[\w.-]+\.css|js/main\.js|js/navidad\.js)(?:\?v=\w+)?"')
     for p in site_pages():
         t = p.read_text(encoding="utf-8")
         n = pattern.sub(lambda m: f'{m[1]}{m[2]}{m[3]}?v={asset_hash(m[3])}"', t)
