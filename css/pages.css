@@ -62,7 +62,7 @@
 
 .activity-list { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); }
 .activity-card {
-  position: relative; display: grid; gap: .9rem; padding: clamp(.8rem, 1.6vw, 1.1rem);
+  position: relative; display: grid; gap: .9rem; align-content: start; padding: clamp(.8rem, 1.6vw, 1.1rem);   /* start: si la tarjeta se estira, el cuadro no crece con ella */
   background: var(--card-bg); color: var(--ink); border: 2px solid var(--card-border); border-radius: .9rem;
   transform: rotate(var(--tilt, 0deg)); transition: transform .25s ease;
 }
@@ -70,7 +70,7 @@
 .activity-card:nth-child(even) { --tilt: .5deg; }
 .activity-card:hover { transform: rotate(0) translateY(-3px); }
 .activity-tile {
-  display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: .6rem;
+  display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; border-radius: .6rem;
   background: var(--tile-bg); color: var(--tile-ink); border: 2px solid var(--ink);
 }
 .activity-tile .icon { width: clamp(3.5rem, 9vw, 5.5rem); }
@@ -390,7 +390,6 @@
 @media (max-width: 899px) { .mem-box { margin-bottom: 4.5rem; } }
 .polaroids > div[role="button"] { position: relative; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
 .polaroids > div[role="button"]:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
-.pubs-hero.has-flying { position: relative; z-index: 30; }
 .polaroids > div.is-flying { z-index: 30; }
 .polaroids > div.is-press { filter: brightness(1.08); }
 .polaroids > div.is-held { cursor: grabbing; box-shadow: .9rem 1.3rem 0 rgba(0,0,0,.22), 0 1.6rem 2.4rem rgba(0,0,0,.28); }

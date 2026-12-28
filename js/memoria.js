@@ -5,7 +5,6 @@
   var list = document.querySelector(".polaroids");
   if (!list || !window.requestAnimationFrame) return;
   var items = Array.prototype.slice.call(list.children);
-  var hero = list.closest("section");
   var K = 230, C = 13, HOLD = 110;   // HOLD: ms con el dedo apoyado para agarrar, como en «El Club»
   // textos de cada fase: mientras cambian, al preguntar, al acertar y al fallar
   var PHASES = [
@@ -98,11 +97,10 @@
     c.gx = ttx; c.gy = tty;
     c.tx += (ttx - c.tx) * Math.min(1, dt * 10); c.ty += (tty - c.ty) * Math.min(1, dt * 10);
   }
-  // mientras vuela, la foto y su sección quedan por encima del resto de la página
+  // mientras vuela, la foto queda por encima del resto de la página
   function fly(c, on) {
     c.fly = on;
     c.el.classList.toggle("is-flying", on);
-    if (hero) hero.classList.toggle("has-flying", cards.some(function (o) { return o.fly; }));
   }
   function frame(now) {
     var dt = Math.min((now - last) / 1000, 1 / 30) * speed, busy = false;
