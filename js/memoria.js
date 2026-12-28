@@ -5,7 +5,8 @@
   var list = document.querySelector(".polaroids");
   if (!list || !window.requestAnimationFrame) return;
   var items = Array.prototype.slice.call(list.children);
-  var K = 230, C = 13;
+  var hero = list.closest("section");
+  var K = 230, C = 13, HOLD = 110;   // HOLD: ms con el dedo apoyado para agarrar, como en «El Club»
   // textos de cada fase: mientras cambian, al preguntar, al acertar y al fallar
   var PHASES = [
     ["Sigue el logo", "¿Dónde está el logo?", "¡Bien hecho!", "¿Es lo mejor que puedes hacer?"],
@@ -75,6 +76,9 @@
   function step(c, dt) {
     var ttx = 0, tty = 0, d = c.drag;
     if (d && d.held) {
+      // coordenadas de página: si se hace scroll con la foto agarrada, sigue al cursor
+      d.x = d.cx + window.pageXOffset - d.ox; d.y = d.cy + window.pageYOffset - d.oy;
+      if (Math.hypot(d.x - d.x0, d.y - d.y0) > 8) d.moved = true;
       var px = c.x, py = c.y;
       c.x += (d.x - c.x) * Math.min(1, dt * 22); c.y += (d.y - c.y) * Math.min(1, dt * 22);
       c.vx = (c.x - px) / dt; c.vy = (c.y - py) / dt;
@@ -94,6 +98,12 @@
     c.gx = ttx; c.gy = tty;
     c.tx += (ttx - c.tx) * Math.min(1, dt * 10); c.ty += (tty - c.ty) * Math.min(1, dt * 10);
   }
+  // mientras vuela, la foto y su sección quedan por encima del resto de la página
+  function fly(c, on) {
+    c.fly = on;
+    c.el.classList.toggle("is-flying", on);
+    if (hero) hero.classList.toggle("has-flying", cards.some(function (o) { return o.fly; }));
+  }
   function frame(now) {
     var dt = Math.min((now - last) / 1000, 1 / 30) * speed, busy = false;
     last = now;
@@ -103,7 +113,7 @@
       var g = goal(c);
       var rest = Math.abs(c.x - g.x) + Math.abs(c.y - g.y) + (Math.abs(c.vx) + Math.abs(c.vy) + Math.abs(c.vr)) * .05 +
         Math.abs(c.r) + Math.abs(c.sc - 1) * 10 + Math.abs(c.tx - c.gx) + Math.abs(c.ty - c.gy);
-      if (rest < .3 && !c.drag) { c.x = g.x; c.y = g.y; c.vx = c.vy = c.r = c.vr = c.vsc = 0; c.tx = c.gx; c.ty = c.gy; c.sc = 1; }
+      if (rest < .3 && !c.drag) { c.x = g.x; c.y = g.y; c.vx = c.vy = c.r = c.vr = c.vsc = 0; c.tx = c.gx; c.ty = c.gy; c.sc = 1; if (c.fly) fly(c, false); }
       else busy = true;
       c.el.style.transform = "perspective(900px) translate(" + c.x.toFixed(2) + "px," + c.y.toFixed(2) + "px) rotate(" + (c.base + c.r).toFixed(3) +
         "deg) rotateX(" + c.tx.toFixed(2) + "deg) rotateY(" + c.ty.toFixed(2) + "deg) scale(" + c.sc.toFixed(4) + ")";
@@ -224,37 +234,57 @@
     var el = c.el;
     el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { c.hov = true; run(); } });
     el.addEventListener("pointerleave", function () { c.hov = false; run(); });
+    function unpress() { if (c.drag) { clearTimeout(c.drag.t); c.drag.t = 0; } el.classList.remove("is-press"); }
+    function grab() {
+      var d = c.drag;
+      unpress();
+      d.held = true;
+      d.ox = d.cx + window.pageXOffset - c.x; d.oy = d.cy + window.pageYOffset - c.y;
+      d.x0 = c.x; d.y0 = c.y;
+      el.style.zIndex = ""; el.classList.add("is-held"); fly(c, true);
+      run();
+    }
     el.addEventListener("pointerdown", function (e) {
-      if (e.button || c.drag) return;
-      c.drag = { id: e.pointerId, px: e.clientX, py: e.clientY, x: c.x, y: c.y, ox: c.x, oy: c.y, held: false };
+      if (e.button || c.drag) return;   // un segundo dedo no roba la foto
+      var d = c.drag = { id: e.pointerId, px: e.clientX, py: e.clientY, cx: e.clientX, cy: e.clientY, at: performance.now(), touch: e.pointerType === "touch", held: false, moved: false, t: 0 };
+      if (state !== "idle") return;     // durante la partida un toque siempre es una elección
+      try { el.setPointerCapture(d.id); } catch (er) {}
+      if (!d.touch) { grab(); return; }
+      // con el dedo: apoyarlo un instante (o empezar de lado) agarra la foto; un deslizamiento rápido mueve la página
+      el.classList.add("is-press");
+      d.t = setTimeout(function () { grab(); if (navigator.vibrate) navigator.vibrate(15); }, HOLD);
     });
+    // con la foto agarrada la página no se desplaza
+    el.addEventListener("touchmove", function (e) { if (c.drag && c.drag.held && e.cancelable) e.preventDefault(); }, { passive: false });
+    el.addEventListener("contextmenu", function (e) { if (c.drag && c.drag.touch) e.preventDefault(); });
     el.addEventListener("pointermove", function (e) {
       var r = el.getBoundingClientRect();
       c.hx = clamp((e.clientX - r.left) / r.width, 0, 1); c.hy = clamp((e.clientY - r.top) / r.height, 0, 1);
       if (c.hov) run();   // la animación se detiene con el cursor quieto
       var d = c.drag;
       if (!d || e.pointerId !== d.id) return;
-      var dx = e.clientX - d.px, dy = e.clientY - d.py;
-      // solo se arrastra fuera de la partida: durante el juego un toque siempre es una elección
-      if (!d.held && state === "idle" && Math.hypot(dx, dy) > 8) { d.held = true; el.setPointerCapture(d.id); el.style.zIndex = 30; run(); }
-      if (d.held) { d.x = d.ox + dx; d.y = d.oy + dy; }
+      d.cx = e.clientX; d.cy = e.clientY;
+      var dx = Math.abs(d.cx - d.px), dy = Math.abs(d.cy - d.py);
+      if (Math.hypot(dx, dy) > 8) d.moved = true;
+      if (d.t) { if (dx > 6 && dx > dy) grab(); else if (dy > 10) unpress(); }
     });
     function release(e) {
       var d = c.drag;
       if (!d || e.pointerId !== d.id) return;
+      unpress();
       c.drag = null;
-      if (d.held) { c.vr = c.r * -2 + clamp(c.vx * .01, -30, 30); c.vy = 0; c.vsc = 8; el.style.zIndex = ""; run(); }
-      else if (e.type === "pointerup") pick(c);
+      if (d.held) { el.classList.remove("is-held"); c.vr = c.r * -2 + clamp(c.vx * .01, -30, 30); c.vy = 0; c.vsc = 8; run(); }
+      // tocar sin mover es jugar; mantener el dedo apoyado solo la agarra
+      if (e.type === "pointerup" && !d.moved && !(d.touch && d.held && performance.now() - d.at > 400)) pick(c);
     }
-    el.addEventListener("pointerup", release);
-    el.addEventListener("pointercancel", release);
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) { el.addEventListener(t, release); });
     el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c); } });
   });
   function remeasure() { homes = null; run(); }
   if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(list);
   else window.addEventListener("resize", remeasure);
   var onScreen = true;
-  function check() { pause(document.hidden || !onScreen); }
+  function check() { pause(document.hidden || (!onScreen && state !== "idle")); }   // sin partida no se pausa: una foto agarrada puede ir lejos
   document.addEventListener("visibilitychange", check);
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; check(); }).observe(list);
   labels();
