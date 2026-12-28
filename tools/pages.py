@@ -5,7 +5,7 @@ Cada función devuelve el HTML completo de una página. El header, la banda
 """
 from html import escape as e
 
-SITE = "Trend Hunters USIL"
+SITE = "Trend Hunters Club | USIL"
 
 
 def head(title, desc, root, css=("styles.css", "pages.css")):
@@ -19,7 +19,9 @@ def head(title, desc, root, css=("styles.css", "pages.css")):
   <title>{e(title)} — {SITE}</title>
   <meta name="description" content="{e(desc)}">
   <meta name="theme-color" content="#0a0a0a">
-  <link rel="icon" href="{root}assets/logos/contorno.svg" type="image/svg+xml">
+  <link rel="icon" href="{root}assets/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="{root}assets/img/icon-48.png" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="{root}assets/img/icon-180.png">
   <!--@seo--><!--@/seo-->
   <link rel="preload" href="{root}assets/fonts/Unbounded.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{root}assets/fonts/Outfit.woff2" as="font" type="font/woff2" crossorigin>
@@ -295,6 +297,7 @@ def project_page(i):
 
 
 # -------------------------------------------------------- PUBLICACIONES
+COMMUNICA_ALT = "Integrante del club con su certificado de Mejor Campaña Publicitaria en los Communica Awards"
 AZURE_ALT = "Tres participantes muestran sus certificados delante de la tabla de posiciones del reto"
 
 
@@ -312,13 +315,16 @@ def publications_page():
     def title(ic, text, tid):
         return f'<h2 id="{tid}" class="section-title pub-title">{icon(root, ic, "icon pub-ico")}{text}</h2>'
 
-    card = lambda path, alt, chip, t, d, cls="": f'''            <article class="pub-card{cls}">
+    link = lambda url, text: f'\n              <a class="card-link" href="{url}" target="_blank" rel="noopener">{text} <span aria-hidden="true">↗</span></a>' if url else ""
+    card = lambda path, alt, chip, t, d, url="", txt="Ver la publicación", cls="": f'''            <article class="pub-card{cls}">
               <div class="pub-img"><img src="assets/img/club/publicaciones/{path}.webp" alt="{e(alt)}" sizes="(min-width: 1000px) 30vw, (min-width: 560px) 45vw, 92vw" loading="lazy" width="1080" height="1350"></div>
               <span class="chip-label">{chip}</span>
               <h3>{e(t)}</h3>
-              <p>{e(d)}</p>
+              <p>{e(d)}</p>{link(url, txt)}
             </article>'''
     more = "\n".join(card(*c) for c in [
+        ("navidad-mueve", "Portada del carrusel: La Navidad mueve más que regalos", "Publicación", "La Navidad mueve más que regalos", "S/17 mil millones en juego: qué se compra, cómo se paga y qué hacen las marcas estas fiestas.", "proyectos/navidad-mueve-mas-que-regalos.html", "Ver proyecto"),
+        ("campanias-navidad", "Video del club sobre las campañas navideñas", "Publicación", "Campañas navideñas: sentirse reales", "¿Qué llama más la atención: una pieza hecha con IA o una historia con alma humana detrás? Lo revisamos en video.", "https://www.instagram.com/reel/DhWzpQ9x97s/", "Ver el video"),
         ("dia-del-marketing", "Integrantes del club junto a las letras TH", "Publicación", "Día Internacional del Marketing", "El 4 de noviembre, en el Aula Magna del Campus I, conectamos con referentes de AlaCena, BCP y Wigo Motors. Lo resumimos con una casa llena y ponentes de la industria."),
         ("dia-del-publicista", "Mesa de trabajo con bocetos y notas", "Publicación", "Feliz Día del Publicista", "Celebramos a quienes convierten insights en ideas memorables y a quienes se forman en Comunicaciones y Marketing en USIL."),
         ("congreso", "Pasillo del Congreso Internacional Científico de Marketing", "Publicación", "I Congreso Internacional Científico de Marketing", "El 17 de septiembre participamos junto a estudiantes y especialistas de Perú y Colombia. Se habló de transformación digital, innovación y comportamiento del consumidor; algunos de nosotros apoyamos como staff.")])
@@ -333,6 +339,7 @@ def publications_page():
         ("areas", "arte-digital", "Equipo de Arte Digital", "Cada área ya tiene su equipo", "Presentamos a las coordinaciones y direcciones de Investigación e Insights, T.I., Media Audiovisual, Arte Digital y Recursos Humanos.")]) 
 
     logros = "\n".join(card(*c) for c in [
+        ("communica-award", COMMUNICA_ALT, "Logro", "Mejor Campaña Publicitaria en los Communica Awards", "Solyamile Ramos y su equipo llevaron «Valientes ante lo que venga», para Mibanco, hasta el reconocimiento máximo en Emprendimiento y Gestión de Cuentas."),
         ("azure-sql", AZURE_ALT, "Logro", "3.er lugar en el Microsoft Azure SQL Challenge", "Fátima Ramón, Directora de T.I., e Ismael Ponce, Coordinador de T.I., subieron al podio de «Operación: Última Navidad», en las oficinas de Microsoft Perú."),
         ("inpulsa", "Ganadores del primer desafío InPulsa+ con sus placas", "Logro", "Ganadores del primer desafío InPulsa+", "Mario, Valeria y Almendra fueron reconocidos como ganadores del primer desafío de InPULSA+, con estrategias de comunicación para Aliados de tu Bolsillo (Interseguro)."),
         ("marketing-challenge", "Cuatro integrantes con sus certificados", "Logro", "1.er puesto en el Marketing Challenge 2026", "Luciana Urquizo, Melanie Astupillo y Melissa Ramos ganaron el primer puesto en el desafío organizado por la carrera de Marketing USIL junto a Pardos Chicken."),
@@ -343,6 +350,7 @@ def publications_page():
         ("juegos-universitarios", "Selección de ajedrez en los Juegos Universitarios Nacionales", "Logro", "Juegos Nacionales FEDUP", "Hunters nos representaron en los XXV Juegos Universitarios Nacionales con la selección de ajedrez.")])
 
     acts = "\n".join(card(*c, cls=" pub-card-act") for c in [
+        ("chocolate", "Integrantes de los clubes reunidos en Repartiendo sonrisas con chocolate", "Actividad", "Repartiendo sonrisas con chocolate", "Recaudamos juguetes para niños junto a otros clubes de la Facultad de Ciencias Empresariales, con el apoyo de su Consejo de Clubes."),
         ("gymkana", "Equipos de la Gymkana Hunter con sus banderas", "Actividad", "Gymkana Hunter", "Entre retos en equipo y partidos intensos, celebramos nuestra Gymkana con el motivo más especial: despedir a los Hunters que emprenden su viaje de Work and Travel, rumbo a Disney, y a quienes cierran su etapa universitaria como egresados."),
         ("trend-of-horrors", "Afiche de Trend of Horrors, 30 de octubre", "Actividad", "Trend of Horrors", "Primera edición, el 30 de octubre: una tarde-noche de disfraces, música, dinámicas y juegos, con concurso al mejor disfraz, para integrar nuestras cinco áreas y que estudiantes de distintas carreras y facultades se conocieran."),
         ("voces-que-inspiran", "Afiche de Voces que Inspiran con Hubert Astupillo", "Actividad", "Voces que Inspiran", "Nuestra primera ponencia oficial, el viernes 23 de octubre en el Campus 2: Hubert Astupillo, gerente del área de Red de Claro Perú, habló de liderazgo, inteligencia emocional y de lo que diferencia a un jefe de un líder, en una sesión guiada por los fundadores Leticia San Martin y Junnior Valladares.")])
@@ -361,17 +369,18 @@ def publications_page():
         </ul>
       </div>
     </section>
+    <script src="js/memoria.js" defer></script>
 
     <section class="pub-section pub-lime torn-top" id="publicaciones" aria-labelledby="novedades-title">
       <div class="container">
         {title("tv", "Novedades", "novedades-title")}
         <article class="pub-featured">
-          <div class="pub-img">{img("club/publicaciones", "azure-sql", AZURE_ALT)}</div>
+          <div class="pub-img">{img("club/publicaciones", "communica-award", COMMUNICA_ALT)}</div>
           <div class="pub-featured-copy">
             <span class="chip-label">Novedad</span>
-            <h3>¡Podio en las oficinas de Microsoft Perú!</h3>
-            <p>Fátima Ramón, Directora de T.I., e Ismael Ponce, Coordinador de T.I., lograron el 3.er lugar en el reto «Operación: Última Navidad — Microsoft Azure SQL Challenge»: cuatro horas, tres rondas y retos de SQL frente a estudiantes de diversas universidades.</p>
-            <a class="btn btn-lime btn-sm pub-featured-link" href="https://www.instagram.com/p/DhTi76HxwcT/" target="_blank" rel="noopener">Ver la publicación <span aria-hidden="true">↗</span></a>
+            <h3>¡Ganamos un Communica Award!</h3>
+            <p>Mejor Campaña Publicitaria: con Mibanco como cliente real, la propuesta «Valientes ante lo que venga» llegó a la final y se llevó el reconocimiento máximo en Emprendimiento y Gestión de Cuentas.</p>
+            <a class="btn btn-lime btn-sm pub-featured-link" href="https://www.instagram.com/p/DhT_7NWMZC5/" target="_blank" rel="noopener">Ver la publicación <span aria-hidden="true">↗</span></a>
           </div>
         </article>
         <h3 class="sub-title">Más publicaciones</h3>

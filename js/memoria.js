@@ -1,0 +1,241 @@
+/* Huevo de pascua de Publicaciones: al tocar una foto empieza un juego; sigue el logo mientras las seis cambian de sitio.
+   Son diez fases; quien las supera todas ve cómo las fotos se rompen.
+   El movimiento usa el mismo resorte que las fotos de «El Club» (main.js); subir de nivel acelera su reloj. */
+(function () {
+  var list = document.querySelector(".polaroids");
+  if (!list || !window.requestAnimationFrame) return;
+  var items = Array.prototype.slice.call(list.children);
+  var K = 230, C = 13;
+  // textos de cada fase: mientras cambian, al preguntar, al acertar y al fallar
+  var PHASES = [
+    ["Sigue el logo", "¿Dónde está el logo?", "¡Bien hecho!", "¿Es lo mejor que puedes hacer?"],
+    ["Atento", "¿Dónde está?", "¡Muy bien!", "De nuevo"],
+    ["Presta atención", "¿Lo ubicas?", "¡Excelente!", "Vuelve a intentarlo"],
+    ["Mira la pantalla", "¿Complicado?", "No se te escapa nada, ¿no?", "¡De nuevo!"],
+    ["Focus", "Se ve complicado...", "¿Habilidad o suerte?", "Qué mal..."],
+    ["Caos", "No creo que lo sepas", "LOL", "Era de esperarse"],
+    ["¿Cómo llegaste aquí?", "De tin marín, de don pingüé", "WHAAT!?", "Nadie es imbatible"],
+    ["Aura", "El final", "IMPOSIBLE", "..."],
+    ["...", "...?", "gsddfja3jgf", ":)"],
+    ["Este es el final", "La victoria en tus manos", "VICTORIA ABSOLUTA", "ouch"]
+  ];
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function stopTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  var timers = [], state = "idle", level = 1, speed = 1, target = null, raf = 0, last = 0;
+
+  // caja con los mensajes debajo de las fotos (vacía hasta que se descubre el juego)
+  var box = document.createElement("div"), bar = document.createElement("div");
+  var status = document.createElement("p"), quit = document.createElement("button");
+  box.className = "mem-box"; bar.className = "mem-bar";
+  status.className = "mem-status"; status.setAttribute("role", "status");
+  quit.className = "mem-quit"; quit.type = "button"; quit.textContent = "Salir"; quit.hidden = true;
+  list.parentNode.insertBefore(box, list);
+  box.appendChild(list); bar.appendChild(status); bar.appendChild(quit); box.appendChild(bar);
+  list.removeAttribute("aria-hidden");
+  list.setAttribute("aria-label", "Fotos del club");
+
+  var cards = items.map(function (el, i) {
+    var img = el.querySelector("img"), flip = document.createElement("span"), front = document.createElement("span"), back = document.createElement("span");
+    flip.className = "mem-flip"; front.className = "mem-face mem-front"; back.className = "mem-face mem-back";
+    back.innerHTML = '<img src="assets/logos/logo.svg" alt="" draggable="false"><b aria-hidden="true">?</b>';
+    img.draggable = false; front.appendChild(img); flip.appendChild(front); flip.appendChild(back); el.appendChild(flip);
+    el.tabIndex = 0; el.setAttribute("role", "button");
+    return { el: el, i: i, slot: i, base: parseFloat(el.style.getPropertyValue("--r")) || 0,
+      x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sc: 1, vsc: 0, tx: 0, ty: 0, hov: false, hx: .5, hy: .5, drag: null };
+  });
+  function labels() {
+    cards.forEach(function (c) {
+      c.el.setAttribute("aria-label", state === "idle" ? "Foto " + (c.i + 1) : "Casilla " + (c.slot + 1));
+    });
+  }
+  function face(c, what) {   // "photo", "logo" u "hidden"
+    c.el.classList.toggle("is-back", what !== "photo");
+    c.el.classList.toggle("is-logo", what === "logo");
+  }
+
+  /* ---------- Movimiento ---------- */
+  function goal(c) {   // dónde debe estar, medido desde su sitio en la rejilla
+    var home = cards[c.slot].el;
+    return { x: home.offsetLeft - c.el.offsetLeft, y: home.offsetTop - c.el.offsetTop };
+  }
+  function step(c, dt) {
+    var ttx = 0, tty = 0, d = c.drag;
+    if (d && d.held) {
+      var px = c.x, py = c.y;
+      c.x += (d.x - c.x) * Math.min(1, dt * 22); c.y += (d.y - c.y) * Math.min(1, dt * 22);
+      c.vx = (c.x - px) / dt; c.vy = (c.y - py) / dt;
+      c.r += (clamp(c.vx * .022, -16, 16) - c.r) * Math.min(1, dt * 12);
+      c.sc += (1.1 - c.sc) * Math.min(1, dt * 14);
+      tty = clamp(c.vx * .012, -18, 18); ttx = clamp(-c.vy * .012, -18, 18);
+    } else {
+      var g = goal(c), far = Math.abs(c.x - g.x) + Math.abs(c.y - g.y) > 12;
+      c.vx += (-K * (c.x - g.x) - C * c.vx) * dt; c.vy += (-K * (c.y - g.y) - C * c.vy) * dt;
+      c.x += c.vx * dt; c.y += c.vy * dt;
+      var tilt = far ? clamp(c.vx * .022, -16, 16) : 0;
+      c.vr += (-K * 1.4 * (c.r - tilt) - C * .8 * c.vr) * dt; c.r += c.vr * dt;
+      c.vsc += (-K * (c.sc - (far ? 1.1 : 1)) - C * c.vsc) * dt; c.sc += c.vsc * dt;
+      if (far) { tty = clamp(c.vx * .012, -18, 18); ttx = clamp(-c.vy * .012, -18, 18); }
+      else if (c.hov) { tty = (c.hx - .5) * 24; ttx = -(c.hy - .5) * 24; }   // inclinación hacia el cursor
+    }
+    c.tx += (ttx - c.tx) * Math.min(1, dt * 10); c.ty += (tty - c.ty) * Math.min(1, dt * 10);
+  }
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 1 / 30) * speed, busy = false;
+    last = now;
+    var n = Math.max(1, Math.ceil(dt / (1 / 90)));
+    cards.forEach(function (c) {
+      for (var i = 0; i < n && dt > 0; i++) step(c, dt / n);
+      var g = goal(c);
+      var rest = Math.abs(c.x - g.x) + Math.abs(c.y - g.y) + (Math.abs(c.vx) + Math.abs(c.vy) + Math.abs(c.vr)) * .05 +
+        Math.abs(c.r) + Math.abs(c.sc - 1) * 10 + Math.abs(c.tx) + Math.abs(c.ty);
+      if (rest < .3 && !c.drag && !c.hov) { c.x = g.x; c.y = g.y; c.vx = c.vy = c.r = c.vr = c.vsc = c.tx = c.ty = 0; c.sc = 1; }
+      else busy = true;
+      c.el.style.transform = "perspective(900px) translate(" + c.x.toFixed(2) + "px," + c.y.toFixed(2) + "px) rotate(" + (c.base + c.r).toFixed(3) +
+        "deg) rotateX(" + c.tx.toFixed(2) + "deg) rotateY(" + c.ty.toFixed(2) + "deg) scale(" + c.sc.toFixed(4) + ")";
+    });
+    raf = busy ? requestAnimationFrame(frame) : 0;
+  }
+  function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
+  /* ---------- Partida ---------- */
+  function say(text) { status.textContent = text; }
+  function pick(c) {
+    if (state === "idle") return start(c);
+    if (state !== "guess") return;
+    state = "result";
+    var phase = PHASES[level - 1];
+    if (c !== target) {
+      face(c, "photo"); face(target, "logo");
+      say(phase[3]);
+      later(2400, reset);
+      return;
+    }
+    face(c, "logo"); say(phase[2]);
+    if (level === PHASES.length) return victory();
+    level++;
+    later(1500, function () { round(target); });
+  }
+  // las fotos vuelven a verse y, cinco segundos después, se rompen (hasta recargar la página)
+  function victory() {
+    state = "over"; quit.hidden = true;
+    later(1200, function () { cards.forEach(function (c) { face(c, "photo"); c.slot = c.i; }); run(); });
+    later(5000, shatter);
+  }
+  function shatter() {
+    var pieces = [];
+    cards.forEach(function (c) {
+      var el = c.el, box = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+      var cx = box.left + box.width / 2, cy = box.top + box.height / 2, a = c.base * Math.PI / 180;
+      var pts = [], i, j;
+      for (j = 0; j <= 3; j++) for (i = 0; i <= 2; i++) {
+        pts.push([(i + (i % 2 ? (Math.random() - .5) * .5 : 0)) * w / 2, (j + (j % 3 ? (Math.random() - .5) * .5 : 0)) * h / 3]);
+      }
+      for (j = 0; j < 3; j++) for (i = 0; i < 2; i++) {
+        var p = j * 3 + i;
+        [[p, p + 1, p + 4], [p, p + 4, p + 3]].forEach(function (tri) {
+          var v = tri.map(function (k) { return pts[k]; });
+          var mx = (v[0][0] + v[1][0] + v[2][0]) / 3, my = (v[0][1] + v[1][1] + v[2][1]) / 3;
+          var rx = (mx - w / 2) * Math.cos(a) - (my - h / 2) * Math.sin(a), ry = (mx - w / 2) * Math.sin(a) + (my - h / 2) * Math.cos(a);
+          var bit = document.createElement("div"), photo = el.querySelector(".mem-front img").cloneNode();
+          bit.className = "mem-shard"; bit.setAttribute("aria-hidden", "true");
+          photo.removeAttribute("loading"); bit.appendChild(photo);
+          bit.style.width = w + "px"; bit.style.height = h + "px";
+          bit.style.transformOrigin = mx + "px " + my + "px";
+          bit.style.clipPath = "polygon(" + v.map(function (m) { return m[0] + "px " + m[1] + "px"; }).join(",") + ")";
+          document.body.appendChild(bit);
+          pieces.push({ el: bit, mx: mx, my: my, x: cx + rx, y: cy + ry, a: a,
+            vx: rx * 6 + (Math.random() - .5) * 250, vy: ry * 5 - 200 - Math.random() * 450, va: (Math.random() - .5) * 12 });
+        });
+      }
+      el.style.visibility = "hidden";
+    });
+    function place(b) { b.el.style.transform = "translate(" + (b.x - b.mx) + "px," + (b.y - b.my) + "px) rotate(" + b.a + "rad)"; }
+    pieces.forEach(place);
+    var t0 = performance.now(), prev = t0;
+    requestAnimationFrame(function fall(now) {
+      var dt = Math.max(0, Math.min((now - prev) / 1000, 1 / 30)), age = (now - t0) / 1000; prev = Math.max(now, prev);
+      pieces.forEach(function (b) {
+        b.vy += 2400 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+        place(b);
+        b.el.style.opacity = Math.max(0, Math.min(1, 2.2 - age));
+      });
+      if (age < 2.2) requestAnimationFrame(fall);
+      else pieces.forEach(function (b) { b.el.remove(); });
+    });
+  }
+  function start(c) { level = 1; quit.hidden = false; round(c); }
+  function round(c) {
+    stopTimers();
+    state = "show"; target = c;
+    speed = Math.min(5, 1 + (level - 1) * .2);
+    cards.forEach(function (o) { face(o, o === c ? "logo" : "hidden"); });
+    say(PHASES[level - 1][0]);
+    labels();
+    later(1100, function () {
+      face(c, "hidden");
+      later(450, function () { shuffle(Math.min(16, 4 + level)); });
+    });
+    run();
+  }
+  function shuffle(left) {
+    state = "shuffle";
+    if (!left) {
+      later(600 / speed, function () { state = "guess"; labels(); say(PHASES[level - 1][1]); });
+      return;
+    }
+    // intercambia dos casillas; la del logo se mueve a menudo para que no se quede quieta
+    var a = left % 2 ? target : cards[Math.random() * cards.length | 0], b;
+    do { b = cards[Math.random() * cards.length | 0]; } while (b === a);
+    var slot = a.slot; a.slot = b.slot; b.slot = slot;
+    // un empujón de lado a cada una para que se crucen en arco y no una a través de la otra
+    var ga = goal(a), dx = ga.x - a.x, dy = ga.y - a.y, len = Math.hypot(dx, dy) || 1, side = Math.random() < .5 ? 420 : -420;
+    a.vx += -dy / len * side; a.vy += dx / len * side;
+    b.vx -= -dy / len * side; b.vy -= dx / len * side;
+    a.el.style.zIndex = 3; b.el.style.zIndex = 2;
+    cards.forEach(function (o) { if (o !== a && o !== b) o.el.style.zIndex = 1; });
+    run();
+    later(520 / speed, function () { shuffle(left - 1); });
+  }
+  function reset() {
+    stopTimers();
+    state = "idle"; speed = 1; target = null; quit.hidden = true;
+    cards.forEach(function (c) { face(c, "photo"); c.slot = c.i; });
+    say(""); labels(); run();
+  }
+  quit.addEventListener("click", reset);
+
+  /* ---------- Cursor y dedo ---------- */
+  cards.forEach(function (c) {
+    var el = c.el;
+    el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { c.hov = true; run(); } });
+    el.addEventListener("pointerleave", function () { c.hov = false; run(); });
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button || c.drag) return;
+      c.drag = { id: e.pointerId, px: e.clientX, py: e.clientY, x: c.x, y: c.y, ox: c.x, oy: c.y, held: false };
+    });
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect();
+      c.hx = clamp((e.clientX - r.left) / r.width, 0, 1); c.hy = clamp((e.clientY - r.top) / r.height, 0, 1);
+      var d = c.drag;
+      if (!d || e.pointerId !== d.id) return;
+      var dx = e.clientX - d.px, dy = e.clientY - d.py;
+      // solo se arrastra fuera de la partida: durante el juego un toque siempre es una elección
+      if (!d.held && state === "idle" && Math.hypot(dx, dy) > 8) { d.held = true; el.setPointerCapture(d.id); el.style.zIndex = 30; run(); }
+      if (d.held) { d.x = d.ox + dx; d.y = d.oy + dy; }
+    });
+    function release(e) {
+      var d = c.drag;
+      if (!d || e.pointerId !== d.id) return;
+      c.drag = null;
+      if (d.held) { c.vr = c.r * -2 + clamp(c.vx * .01, -30, 30); c.vy = 0; c.vsc = 8; el.style.zIndex = ""; run(); }
+      else if (e.type === "pointerup") pick(c);
+    }
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointercancel", release);
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c); } });
+  });
+  window.addEventListener("resize", run);
+  labels();
+})();

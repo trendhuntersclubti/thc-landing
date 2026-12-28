@@ -297,6 +297,9 @@
   font-family: var(--font-display); font-weight: 800; font-size: var(--fs-h3-sm); line-height: 1.15; padding-inline: 1rem; color: var(--ink);
 }
 .pub-card p { font-size: var(--fs-sm); padding-inline: 1rem; color: #2a2a2a; }
+.pub-card .card-link { justify-self: start; margin-inline: 1rem; color: var(--ink, #0a0a0a); }
+.pub-card .card-link:hover { color: #025140; }
+.pub-card-dark .card-link { color: var(--lime); }
 .pub-card-dark { border-color: var(--lime); }
 .pub-grid { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); }
 @media (min-width: 560px) { .pub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -380,3 +383,26 @@
   .project-head-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); }
   .project-cover .cover-photo img { margin-inline: 0 0; margin-left: auto; }
 }
+
+/* ---------- Juego de memoria (js/memoria.js) ---------- */
+.mem-box { position: relative; justify-self: center; width: 100%; max-width: 34rem; }
+@media (max-width: 899px) { .mem-box { margin-bottom: 4.5rem; } }
+.polaroids li[role="button"] { position: relative; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
+.polaroids li[role="button"]:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.mem-flip { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .38s cubic-bezier(.3, 1.4, .5, 1); }
+.is-back .mem-flip { transform: rotateY(180deg); }
+.mem-face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.mem-front img { pointer-events: none; }
+.mem-back { transform: rotateY(180deg); background: #0f2a20; }
+.polaroids .mem-back img { grid-area: 1 / 1; width: 72%; height: auto; object-fit: contain; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.mem-back b { grid-area: 1 / 1; font: 800 2.4rem var(--font-display); color: var(--lime); transition: opacity .2s; }
+.is-logo .mem-back img { opacity: 1; }
+.is-logo .mem-back b { opacity: 0; }
+/* fuera del flujo: las fotos no se mueven de sitio aunque aún no haya mensaje */
+.mem-bar { position: absolute; top: 100%; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem 1rem; margin-top: .9rem; }
+.mem-status { margin: 0; font: 800 1.1rem var(--font-display); color: var(--lime); text-align: center; }
+.mem-quit { cursor: pointer; font: 700 var(--fs-sm) var(--font-body); background: transparent; color: #fff; border: 1px solid #fff; padding: .3em 1em; }
+.mem-quit[hidden] { display: none; }
+.mem-shard { position: fixed; left: 0; top: 0; z-index: 45; box-sizing: border-box; padding: .3rem .3rem .9rem; background: var(--white); pointer-events: none; }
+.mem-shard img { width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .mem-flip { transition: none; } }

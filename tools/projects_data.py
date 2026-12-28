@@ -7,6 +7,23 @@ IGR = "https://www.instagram.com/reel/"
 PHOTO = lambda path: ("cover-photo", [path])
 
 PROJECTS = [
+    dict(slug="navidad-mueve-mas-que-regalos", cat="investigacion", cat_label="Investigación", fecha="Diciembre 2026",
+         title="La Navidad mueve más que regalos",
+         lead="S/17 mil millones en juego: así se mueve el consumo peruano en Navidad.",
+         cover=PHOTO("assets/img/club/navidad-mueve/portada.webp"),
+         context="La Navidad peruana cruza ritual, cálculo y afecto. A vísperas de las fiestas quisimos ver cómo se cuida el presupuesto, dónde se cruza lo formal con la calle y qué hacen las marcas para ganarse un lugar en el brindis.",
+         project="Armamos un carrusel con las ventas proyectadas, las categorías que más se mueven, el comercio informal, los infaltables de la mesa, las campañas de las marcas, los calendarios de adviento y la forma de comprar del consumidor.",
+         result="Se venderá más que en 2025, pero con un comprador más cauteloso: la oportunidad está en armar opciones para cada bolsillo, combinar la tienda física con billeteras digitales y canal online, y asegurar la entrega de último minuto.",
+         datos=[("S/ 17 mil millones", "ventas proyectadas para la campaña navideña 2026, un 8 % más que en 2025"),
+                ("4 de 10", "gastarán menos que en 2025"),
+                ("85 %", "compra en tienda; el 31 % usa la web y otro 31 % aplicaciones")],
+         hallazgos=["Se regalan 3 cosas por persona (3,4 en 2025), con unos S/ 350 por comprador. Lideran ropa y calzado (62 %), juguetes (59 %) y belleza (38 %).",
+                    "En la mesa: 36 millones de panetones proyectados (+9 %), el pavo es el plato principal para 2 de cada 3 limeños y el 70 % de las ventas de chocolate ocurre en diciembre.",
+                    "La otra cara es la informalidad: en Mesa Redonda se logran en Navidad 4 de cada 10 soles vendidos en el año, y hasta el 12 de diciembre se habían intervenido más de 42 toneladas de pirotecnia.",
+                    "Las marcas apelan a la familia, la solidaridad y la edición limitada: el panetón ya no es uno solo, también hay bites, minis y rellenos."],
+         equipo=[("Supervisión", "Valeria Ramos"), ("Investigación", "Mayte Ramos, Kimberly Zarzosa y Marcelo Rodríguez"),
+                 ("Pieza producida por", "Marcus Soria, Alondra Jiménez y Andrea Orue")],
+         fuente=IG + "DhWL-OZm1t8/"),
     dict(slug="doomsday", cat="investigacion", cat_label="Investigación", fecha="Diciembre 2026",
          title="¿Por qué todos hablan de Doomsday?",
          lead="Cómo Avengers: Doomsday dominó la conversación y el mercado antes de llegar al cine.",

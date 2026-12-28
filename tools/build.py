@@ -209,7 +209,7 @@ def asset_hash(rel):
 
 def version_assets():
     """Añade ?v=<hash> a CSS y JS para invalidar la caché solo cuando cambian."""
-    pattern = re.compile(r'((?:href|src)=")((?:\.\./)?)(css/[\w.-]+\.css|js/main\.js)(?:\?v=\w+)?"')
+    pattern = re.compile(r'((?:href|src)=")((?:\.\./)?)(css/[\w.-]+\.css|js/main\.js|js/memoria\.js)(?:\?v=\w+)?"')
     for p in site_pages():
         t = p.read_text(encoding="utf-8")
         n = pattern.sub(lambda m: f'{m[1]}{m[2]}{m[3]}?v={asset_hash(m[3])}"', t)
