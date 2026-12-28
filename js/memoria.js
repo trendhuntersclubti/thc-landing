@@ -20,10 +20,20 @@
     ["Este es el final", "La victoria en tus manos", "VICTORIA ABSOLUTA", "ouch"]
   ];
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
-  function stopTimers() { timers.forEach(clearTimeout); timers = []; }
+  // temporizadores que se pueden pausar: la partida espera si no se ve
+  function arm(t) { t.since = performance.now(); t.id = setTimeout(function () { timers.splice(timers.indexOf(t), 1); t.fn(); }, t.left); }
+  function later(ms, fn) { var t = { left: ms, fn: fn }; timers.push(t); if (!paused) arm(t); }
+  function stopTimers() { timers.forEach(function (t) { clearTimeout(t.id); }); timers = []; }
+  function pause(on) {
+    if (on === paused) return;
+    paused = on;
+    timers.forEach(function (t) {
+      if (on) { clearTimeout(t.id); t.left = Math.max(0, t.left - (performance.now() - t.since)); } else arm(t);
+    });
+    if (!on) run();
+  }
 
-  var timers = [], state = "idle", level = 1, speed = 1, target = null, raf = 0, last = 0;
+  var timers = [], paused = false, state = "idle", level = 1, speed = 1, target = null, raf = 0, last = 0;
 
   // caja con los mensajes debajo de las fotos (vacía hasta que se descubre el juego)
   var box = document.createElement("div"), bar = document.createElement("div");
@@ -34,6 +44,7 @@
   list.parentNode.insertBefore(box, list);
   box.appendChild(list); bar.appendChild(status); bar.appendChild(quit); box.appendChild(bar);
   list.removeAttribute("aria-hidden");
+  list.setAttribute("role", "group");
   list.setAttribute("aria-label", "Fotos del club");
 
   var cards = items.map(function (el, i) {
@@ -43,7 +54,7 @@
     img.draggable = false; front.appendChild(img); flip.appendChild(front); flip.appendChild(back); el.appendChild(flip);
     el.tabIndex = 0; el.setAttribute("role", "button");
     return { el: el, i: i, slot: i, base: parseFloat(el.style.getPropertyValue("--r")) || 0,
-      x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sc: 1, vsc: 0, tx: 0, ty: 0, hov: false, hx: .5, hy: .5, drag: null };
+      x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sc: 1, vsc: 0, tx: 0, ty: 0, gx: 0, gy: 0, hov: false, hx: .5, hy: .5, drag: null };
   });
   function labels() {
     cards.forEach(function (c) {
@@ -56,9 +67,10 @@
   }
 
   /* ---------- Movimiento ---------- */
-  function goal(c) {   // dónde debe estar, medido desde su sitio en la rejilla
-    var home = cards[c.slot].el;
-    return { x: home.offsetLeft - c.el.offsetLeft, y: home.offsetTop - c.el.offsetTop };
+  var homes = null;   // sitios de la rejilla: se miden una vez y se olvidan si cambia el tamaño
+  function goal(c) {   // dónde debe estar, medido desde su propio sitio
+    if (!homes) homes = cards.map(function (o) { return { x: o.el.offsetLeft, y: o.el.offsetTop }; });
+    return { x: homes[c.slot].x - homes[c.i].x, y: homes[c.slot].y - homes[c.i].y };
   }
   function step(c, dt) {
     var ttx = 0, tty = 0, d = c.drag;
@@ -79,6 +91,7 @@
       if (far) { tty = clamp(c.vx * .012, -18, 18); ttx = clamp(-c.vy * .012, -18, 18); }
       else if (c.hov) { tty = (c.hx - .5) * 24; ttx = -(c.hy - .5) * 24; }   // inclinación hacia el cursor
     }
+    c.gx = ttx; c.gy = tty;
     c.tx += (ttx - c.tx) * Math.min(1, dt * 10); c.ty += (tty - c.ty) * Math.min(1, dt * 10);
   }
   function frame(now) {
@@ -89,15 +102,15 @@
       for (var i = 0; i < n && dt > 0; i++) step(c, dt / n);
       var g = goal(c);
       var rest = Math.abs(c.x - g.x) + Math.abs(c.y - g.y) + (Math.abs(c.vx) + Math.abs(c.vy) + Math.abs(c.vr)) * .05 +
-        Math.abs(c.r) + Math.abs(c.sc - 1) * 10 + Math.abs(c.tx) + Math.abs(c.ty);
-      if (rest < .3 && !c.drag && !c.hov) { c.x = g.x; c.y = g.y; c.vx = c.vy = c.r = c.vr = c.vsc = c.tx = c.ty = 0; c.sc = 1; }
+        Math.abs(c.r) + Math.abs(c.sc - 1) * 10 + Math.abs(c.tx - c.gx) + Math.abs(c.ty - c.gy);
+      if (rest < .3 && !c.drag) { c.x = g.x; c.y = g.y; c.vx = c.vy = c.r = c.vr = c.vsc = 0; c.tx = c.gx; c.ty = c.gy; c.sc = 1; }
       else busy = true;
       c.el.style.transform = "perspective(900px) translate(" + c.x.toFixed(2) + "px," + c.y.toFixed(2) + "px) rotate(" + (c.base + c.r).toFixed(3) +
         "deg) rotateX(" + c.tx.toFixed(2) + "deg) rotateY(" + c.ty.toFixed(2) + "deg) scale(" + c.sc.toFixed(4) + ")";
     });
-    raf = busy ? requestAnimationFrame(frame) : 0;
+    raf = busy && !paused ? requestAnimationFrame(frame) : 0;
   }
-  function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function run() { if (!raf && !paused) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 
   /* ---------- Partida ---------- */
   function say(text) { status.textContent = text; }
@@ -218,6 +231,7 @@
     el.addEventListener("pointermove", function (e) {
       var r = el.getBoundingClientRect();
       c.hx = clamp((e.clientX - r.left) / r.width, 0, 1); c.hy = clamp((e.clientY - r.top) / r.height, 0, 1);
+      if (c.hov) run();   // la animación se detiene con el cursor quieto
       var d = c.drag;
       if (!d || e.pointerId !== d.id) return;
       var dx = e.clientX - d.px, dy = e.clientY - d.py;
@@ -236,6 +250,12 @@
     el.addEventListener("pointercancel", release);
     el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c); } });
   });
-  window.addEventListener("resize", run);
+  function remeasure() { homes = null; run(); }
+  if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(list);
+  else window.addEventListener("resize", remeasure);
+  var onScreen = true;
+  function check() { pause(document.hidden || !onScreen); }
+  document.addEventListener("visibilitychange", check);
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; check(); }).observe(list);
   labels();
 })();

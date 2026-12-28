@@ -329,6 +329,7 @@
           if (ok) shown++;
         });
         empty.hidden = shown > 0;
+        document.getElementById("project-count").textContent = shown + (shown === 1 ? " proyecto" : " proyectos");
       });
     });
   }

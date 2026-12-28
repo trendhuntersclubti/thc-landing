@@ -195,7 +195,7 @@ def projects_page():
         cards.append(f'''          <article class="project-card" data-cat="{p["cat"]}">
             <a class="project-cover-link" href="proyectos/{p["slug"]}.html" tabindex="-1" aria-hidden="true">{cover(root, p, load=load)}</a>
             <span class="chip-label">{p["n"]} / {e(p["cat_label"])}</span>
-            <h3 class="display-sm"><a href="proyectos/{p["slug"]}.html">{e(p["title"])}</a></h3>
+            <h2 class="display-sm"><a href="proyectos/{p["slug"]}.html">{e(p["title"])}</a></h2>
             <p>{e(p["lead"])}</p>
             <a class="card-link" href="proyectos/{p["slug"]}.html">Ver proyecto <span aria-hidden="true">↗</span></a>
           </article>''')
@@ -217,6 +217,7 @@ def projects_page():
         <div class="project-cards project-cards-3" id="project-grid">
 {cards}
         </div>
+        <p class="sr-only" id="project-count" role="status"></p>
         <p class="empty-note" id="project-empty" hidden>Aún no hay proyectos en esta categoría.</p>
       </div>
     </section>'''
@@ -308,7 +309,7 @@ def publications_page():
         for h, t in [("publicaciones", "Publicaciones"), ("noticias", "Noticias"), ("logros", "Logros"),
                      ("desafios", "Desafíos"), ("actividades", "Actividades")])
     polas = "\n".join(
-        f'          <li style="--r:{r}deg">{img("eventos", n, sizes="(min-width: 900px) 10rem, 30vw")}</li>'
+        f'          <div style="--r:{r}deg">{img("eventos", n, sizes="(min-width: 900px) 10rem, 30vw")}</div>'
         for n, r in [("portada", -4), ("evento-1", 3), ("evento-2", -2), ("evento-3", 4), ("evento-4", -3), ("evento-5", 2)])
 
     def title(ic, text, tid):
@@ -366,9 +367,9 @@ def publications_page():
 {chips}
           </nav>
         </div>
-        <ul class="polaroids" aria-hidden="true">
+        <div class="polaroids" aria-hidden="true">
 {polas}
-        </ul>
+        </div>
       </div>
     </section>
     <script src="js/memoria.js" defer></script>

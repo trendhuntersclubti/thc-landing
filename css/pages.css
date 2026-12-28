@@ -271,7 +271,7 @@
 }
 .pub-chip:hover { background: var(--lime); color: var(--ink); }
 .polaroids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 1.5vw, 1rem); max-width: 34rem; justify-self: center; width: 100%; }
-.polaroids li { background: var(--white); padding: .3rem .3rem .9rem; transform: rotate(var(--r)); box-shadow: .25rem .3rem 0 rgba(0,0,0,.3); aspect-ratio: 1 / 1.15; }
+.polaroids > div { background: var(--white); padding: .3rem .3rem .9rem; transform: rotate(var(--r)); box-shadow: .25rem .3rem 0 rgba(0,0,0,.3); aspect-ratio: 1 / 1.15; }
 .polaroids img { width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 900px) { .pubs-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
 
@@ -388,8 +388,8 @@
 /* ---------- Juego de memoria (js/memoria.js) ---------- */
 .mem-box { position: relative; justify-self: center; width: 100%; max-width: 34rem; }
 @media (max-width: 899px) { .mem-box { margin-bottom: 4.5rem; } }
-.polaroids li[role="button"] { position: relative; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
-.polaroids li[role="button"]:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.polaroids > div[role="button"] { position: relative; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
+.polaroids > div[role="button"]:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
 .mem-flip { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .38s cubic-bezier(.3, 1.4, .5, 1); }
 .is-back .mem-flip { transform: rotateY(180deg); }
 .mem-face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
