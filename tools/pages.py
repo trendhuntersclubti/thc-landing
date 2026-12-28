@@ -68,7 +68,7 @@ AREAS = [
                ("Trabajo de campo", "Salimos a preguntar a fans en la previa de Doomsday, en el concierto de BTS y en la Plaza de Armas de Lima.", "target"),
                ("Insights para marcas", "Cada reporte cierra con una oportunidad o una pregunta para las marcas, como combinar Halloween con la canción criolla.", "hexagons")]),
     dict(slug="ti", num="02", name="T.I.", short="T.I.", lines=("Tecnología de la", "información"),
-         color="#4f83cc", on="#ffffff", chip_on="#0a0a0a", photo="ti", flip=True, art=("bombilla",), style="grid", act_bg="green",
+         color="#4f83cc", hero="#4373b8", on="#ffffff", chip_on="#0a0a0a", photo="ti", flip=True, art=("bombilla",), style="grid", act_bg="green",
          lead="Somos el motor tecnológico detrás de Trend Hunters: construimos las herramientas y plataformas que potencian al club. Transformamos líneas de código en soluciones y datos en impacto.",
          meta="Área de tecnología: web, formularios y herramientas digitales del club.",
          acts=[("Portal web del club", "Llevamos el portal del entorno de pruebas a las manos de la comunidad, con precisión operativa.", "tv"),
@@ -132,7 +132,7 @@ def area_page(a):
           </a></li>'''
         for o in AREAS if o is not a)
     flip = " is-flip" if a["flip"] else ""
-    main = f'''    <section class="page-hero area-hero{flip}" style="--area:{a["color"]};--on:{a["on"]}" aria-labelledby="area-title">
+    main = f'''    <section class="page-hero area-hero{flip}" style="--area:{a.get("hero", a["color"])};--on:{a["on"]}" aria-labelledby="area-title">
       <div class="container">
         <a class="back-link" href="{root}index.html#areas"><span aria-hidden="true">←</span> Volver a áreas</a>
         <div class="area-hero-grid">

@@ -75,7 +75,7 @@
 }
 .activity-tile .icon { width: clamp(3.5rem, 9vw, 5.5rem); }
 .activity-n {
-  width: fit-content; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .06em;
+  width: fit-content; font-family: var(--font-mono); font-size: var(--fs-tag); letter-spacing: .06em;
   background: var(--green-800); color: var(--lime); padding: .15rem .5rem;
 }
 .activity-text { min-width: 0; }
@@ -167,7 +167,7 @@
 .area-link-name {
   position: absolute; z-index: 1; left: .7rem; right: .5rem; bottom: .8rem;
   font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: 1.08;
-  font-size: clamp(.62rem, .3rem + 1.35vw, 1.2rem); transform: skewX(6deg) rotate(-3deg); transform-origin: left bottom;
+  font-size: max(11px, clamp(.62rem, .3rem + 1.35vw, 1.2rem)); transform: skewX(6deg) rotate(-3deg); transform-origin: left bottom;
 }
 .area-link:hover, .area-link:focus-visible { transform: skewX(-6deg) rotate(-2deg) translateY(-.5rem) scale(1.04); border-color: var(--lime); box-shadow: .8rem .8rem 0 var(--ink); z-index: 2; }
 .area-link:hover img, .area-link:focus-visible img { filter: none; transform: skewX(6deg) translateY(-8%) scale(1.24); }
@@ -186,6 +186,7 @@
   position: absolute; right: var(--gutter); top: 0; display: flex; gap: .6rem; align-items: center;
   background: var(--paper); color: var(--ink); padding: .5rem .7rem; transform: rotate(6deg); box-shadow: .25rem .3rem 0 rgba(0,0,0,.3);
 }
+@media (max-width: 639px) { .ticket { top: 1.75rem; transform: rotate(6deg) scale(.82); transform-origin: right top; } }   /* no tapa «Lima, Perú» */
 .ticket-bars { width: 3.2rem; height: 1.8rem; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px); }
 .ticket-txt { font-family: var(--font-mono); font-size: .55rem; line-height: 1.3; text-transform: uppercase; letter-spacing: .06em; }
 
@@ -245,7 +246,7 @@
 .np-back:hover { background: var(--lime); color: var(--ink); transform: translateX(-3px); }
 .np-next { background: var(--lime); color: var(--ink); justify-content: space-between; min-width: 0; }
 .np-next:hover { transform: translateX(3px); }
-.np-label { font-size: .75em; text-transform: uppercase; letter-spacing: .08em; opacity: .7; white-space: nowrap; }
+.np-label { font-size: max(12px, .75em); text-transform: uppercase; letter-spacing: .08em; opacity: .7; white-space: nowrap; }
 .np-title { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
 .np-arrow { flex: none; }
 @media (max-width: 639px) { .np-next { flex-wrap: wrap; } .np-title { flex-basis: 100%; order: 3; } .np-arrow { margin-left: auto; } }
@@ -291,7 +292,7 @@
 .pub-card .pub-img { aspect-ratio: 4 / 5; }
 .pub-card .chip-label, .pub-featured .chip-label {
   position: static; width: fit-content; margin: .4rem 1rem 0; background: var(--green-800); color: var(--lime);
-  font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; padding: .15rem .5rem;
+  font-family: var(--font-mono); font-size: var(--fs-tag); text-transform: uppercase; padding: .15rem .5rem;
 }
 .pub-card h3, .pub-featured h3 {
   font-family: var(--font-display); font-weight: 800; font-size: var(--fs-h3-sm); line-height: 1.15; padding-inline: 1rem; color: var(--ink);
@@ -352,7 +353,7 @@
 .findings li::before { content: counter(f, decimal-leading-zero); position: absolute; left: 0; top: .05rem; font-family: var(--font-mono); font-size: .8rem;
   background: var(--lime); color: var(--ink); padding: .2rem .45rem; }
 .credits { display: grid; gap: .6rem; margin: 1.6rem 0 1.4rem; font-size: var(--fs-sm); }
-.credits dt { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+.credits dt { font-family: var(--font-mono); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
 .credits dd { margin: 0; font-size: var(--fs-base); }
 
 /* Actividades: tarjetas iguales y fotos extra en fila */
