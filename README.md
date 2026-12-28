@@ -1,4 +1,4 @@
-# Trend Hunters USIL
+# Trend Hunters Club
 
 Web del club: HTML, CSS y JavaScript sin dependencias.
 Dirección: https://trendhunters.club/
@@ -24,7 +24,8 @@ Las páginas de `areas/`, `proyectos/`, `proyectos.html`, `publicaciones.html`, 
 
     python3 tools/build.py
 
-Las áreas del inicio también están en la lista `AREAS` de `js/main.js`.
+Los textos de las áreas en el inicio están en `HOME_AREAS`, en `tools/pages.py`.
+Al añadir un proyecto o una foto, ejecuta antes `python3 tools/responsive_images.py`.
 
 ## Carpetas
 

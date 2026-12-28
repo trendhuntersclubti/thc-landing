@@ -46,8 +46,8 @@ def header(root, page):
     nav = "\n".join(items)
     return f'''<header class="site-header" id="top">
     <div class="header-inner">
-      <a class="brand" href="{root}index.html" aria-label="Trend Hunters USIL, inicio">
-        <img src="{root}assets/logos/logo.svg" alt="Trend Hunters USIL" width="223" height="203">
+      <a class="brand" href="{root}index.html" aria-label="Trend Hunters Club, inicio">
+        <img src="{root}assets/logos/logo.svg" alt="Trend Hunters Club" width="223" height="203">
       </a>
 
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu">
@@ -84,7 +84,7 @@ def footer(root, page):
     return f'''<footer class="site-footer">
     <div class="container">
       <div class="footer-main">
-        <a class="footer-logo" href="{root}index.html" aria-label="Trend Hunters USIL, inicio">
+        <a class="footer-logo" href="{root}index.html" aria-label="Trend Hunters Club, inicio">
           <img src="{root}assets/logos/wordmark.svg" alt="Trend Hunters" width="135" height="103">
         </a>
         <p class="footer-lema"><span class="script" aria-hidden="true">L</span><span class="sr-only">L</span>a calle habla, nosotros la escuchamos</p>
@@ -95,7 +95,7 @@ def footer(root, page):
         </ul>
       </div>
       <div class="footer-bottom">
-        <p>© <span id="year">2026</span> Trend Hunters USIL <span class="sep">/</span> Lima, PE</p>
+        <p>© <span id="year">2026</span> Trend Hunters Club | USIL <span class="sep">/</span> Lima, PE</p>
         <a href="#" id="to-top">Volver arriba <span aria-hidden="true">↑</span></a>
       </div>
     </div>
@@ -107,13 +107,16 @@ def seo(html, rel):
     title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
     desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
     url = SITE_URL + ("" if rel == "index.html" else rel)
+    og = f"assets/img/og/{Path(rel).stem}.jpg"  # portada propia del proyecto (tools/responsive_images.py)
+    if not (rel.startswith("proyectos/") and (ROOT / og).exists()):
+        og = "assets/img/og.jpg"
     tags = [f'<link rel="canonical" href="{url}">',
             '<meta property="og:type" content="website">',
             '<meta property="og:locale" content="es_PE">',
             f'<meta property="og:title" content="{title}">',
             f'<meta property="og:description" content="{desc}">',
             f'<meta property="og:url" content="{url}">',
-            f'<meta property="og:image" content="{SITE_URL}assets/img/og.jpg">',
+            f'<meta property="og:image" content="{SITE_URL}{og}">',
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
             '<meta name="twitter:card" content="summary_large_image">']
@@ -153,7 +156,8 @@ def responsive(html, folder):
     return re.sub(r"<img [^>]*>", tag, html)
 
 
-PARTIALS = {"header": header, "band": band, "footer": footer}
+PARTIALS = {"header": header, "band": band, "footer": footer,
+            "areas": lambda root, page: f'<script type="application/json" id="areas-data">{pages.areas_data()}</script>'}
 
 
 def sync(path: Path) -> bool:

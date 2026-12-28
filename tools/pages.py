@@ -3,6 +3,7 @@
 Cada función devuelve el HTML completo de una página. El header, la banda
 "Únete al club" y el footer se insertan después con los marcadores <!--@...-->.
 """
+import json
 from html import escape as e
 
 SITE = "Trend Hunters Club | USIL"
@@ -103,7 +104,27 @@ AREAS = [
                ("Ponencias", "Gestionamos Voces que Inspiran, nuestra primera ponencia oficial, con Claro Perú.", "idcard"),
                ("Gymkana y despedidas", "Despedimos a los Hunters que viajan con Work and Travel y a quienes se gradúan.", "rosette")]),
 ]
-BY_SLUG = {a["slug"]: a for a in AREAS}
+# Textos de cada área en el inicio (tools/build.py los pone en index.html y los usa js/main.js)
+HOME_AREAS = {
+    "investigacion-e-insights": dict(id="investigacion", icon="eye", quip="Tenemos 47 pestañas abiertas. Todas son «investigación».",
+         desc="Salimos a mirar, preguntamos y analizamos datos para convertir lo que pasa en la calle en hallazgos claros."),
+    "ti": dict(id="ti", icon="gear", quip="En mi compu sí funcionaba.",
+         desc="Construimos y cuidamos las herramientas digitales del club: la web, los formularios y todo lo que funciona detrás."),
+    "media-audiovisual": dict(id="media", icon="camera", quip="«Una toma más y ya». (Fueron 40 tomas más.)",
+         desc="Contamos lo que encontramos en foto y video: piezas, reels y cobertura de cada actividad del club."),
+    "arte-digital": dict(id="arte", icon="pen", quip="Ctrl + Z: nuestro mejor amigo y terapeuta.",
+         desc="Lettering, ilustración y diseño: le damos forma visual a la identidad y a las ideas del club."),
+    "recursos-humanos": dict(id="rrhh", icon="people", quip="Prometemos que las dinámicas de integración no dan tanta vergüenza. (Casi.)",
+         desc="Cuidamos a la comunidad: bienvenida, integración y que cada persona encuentre su lugar en el club."),
+}
+
+
+def areas_data():
+    """Datos de las áreas para el inicio, en JSON."""
+    data = [dict(num=f'Área {a["num"]}', name=a["name"], color=a["color"], photo=a["photo"],
+                 href=f'areas/{a["slug"]}.html', **HOME_AREAS[a["slug"]]) for a in AREAS]
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
 
 
 ART_SIZE = {"binoculares": (249, 290), "bombilla": (179, 290), "estallido": (205, 200), "grupo-estudiantes": (322, 290), "ojo": (357, 290), "perfil-persona": (204, 290), "persona-cap": (259, 290)}
@@ -202,7 +223,7 @@ def projects_page():
     cards = "\n".join(cards)
     main = f'''    <section class="proj-hero" aria-labelledby="proj-title">
       <div class="container proj-hero-inner">
-        <p class="eyebrow">Trend Hunters USIL <span>/</span> Lima, Perú</p>
+        <p class="eyebrow">Trend Hunters Club <span>/</span> Lima, Perú</p>
         <h1 id="proj-title" class="display-xl">Proyectos</h1>
         <p class="lead">Investigaciones, reportes y trabajos que exploran cómo cambia nuestro entorno.</p>
         <div class="ticket" aria-hidden="true"><span class="ticket-bars"></span><span class="ticket-txt">TH — 2026<br>Lima, PE</span></div>
@@ -221,7 +242,7 @@ def projects_page():
         <p class="empty-note" id="project-empty" hidden>Aún no hay proyectos en esta categoría.</p>
       </div>
     </section>'''
-    return shell("proyectos", "Proyectos", "Investigaciones, reportes y trabajos de Trend Hunters USIL que exploran cómo cambia nuestro entorno.", root, main)
+    return shell("proyectos", "Proyectos", "Investigaciones, reportes y trabajos de Trend Hunters Club que exploran cómo cambia nuestro entorno.", root, main)
 
 
 def project_page(i):
@@ -433,7 +454,7 @@ def publications_page():
         </ul>
       </div>
     </section>'''
-    return shell("publicaciones", "Publicaciones", "Novedades, noticias, logros, desafíos y actividades de Trend Hunters USIL.", root, main)
+    return shell("publicaciones", "Publicaciones", "Novedades, noticias, logros, desafíos y actividades de Trend Hunters Club.", root, main)
 
 
 # ------------------------------------------------------------------- 404

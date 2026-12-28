@@ -2,8 +2,9 @@
 """Genera las versiones ligeras de las fotos. Requiere Pillow 11.3 o superior (AVIF). Ejecutar al añadir o cambiar fotos:
     python3 tools/responsive_images.py && python3 tools/build.py
 """
+import sys
 from pathlib import Path
-from PIL import Image, features
+from PIL import Image, ImageFilter, features
 
 IMG = Path(__file__).resolve().parent.parent / "assets" / "img"
 WIDTHS = (400, 720)
@@ -29,3 +30,23 @@ for i in range(1, 5):
         if features.check("avif"):  # sin soporte AVIF se conserva el que ya existe
             m.save(IMG / "hero" / f"{i}-m.avif", "AVIF", quality=45, speed=3)
         m.save(IMG / "hero" / f"{i}-m.webp", "WEBP", quality=60, method=6)   # respaldo sin AVIF
+
+# Imagen al compartir cada proyecto (1200×630): su portada sobre el verde del club
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from projects_data import PROJECTS  # noqa: E402
+
+(IMG / "og").mkdir(exist_ok=True)
+for p in PROJECTS:
+    kind, paths = p["cover"]
+    src, out = IMG.parent.parent / paths[0], IMG / "og" / f"{p['slug']}.jpg"
+    if kind != "cover-photo" or (out.exists() and out.stat().st_mtime >= src.stat().st_mtime):
+        continue
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        back = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
+        y = (back.height - 630) // 2
+        back = back.crop((0, y, 1200, y + 630)).filter(ImageFilter.GaussianBlur(28))
+        back = Image.blend(back, Image.new("RGB", back.size, "#12392c"), .55)
+        im.thumbnail((1100, 590), Image.LANCZOS)
+        back.paste(im, ((1200 - im.width) // 2, (630 - im.height) // 2))
+        back.save(out, "JPEG", quality=80, optimize=True, progressive=True)

@@ -1,4 +1,4 @@
-/* Trend Hunters USIL — comportamiento del Index */
+/* Trend Hunters Club — comportamiento del Index */
 (function () {
   "use strict";
   document.documentElement.classList.add("js");
@@ -90,23 +90,7 @@
 
   /* ---------- Áreas + miniaturas (solo Index) ---------- */
   if (document.getElementById("area-panel")) {
-    var AREAS = [
-      { id: "investigacion", quip: "Tenemos 47 pestañas abiertas. Todas son «investigación».", num: "Área 01", name: "Investigación e Insights", color: "#6a5bd0",
-        desc: "Salimos a mirar, preguntamos y analizamos datos para convertir lo que pasa en la calle en hallazgos claros.",
-        href: "areas/investigacion-e-insights.html", photo: "investigacion", icon: "eye" },
-      { id: "ti", quip: "En mi compu sí funcionaba.", num: "Área 02", name: "T.I.", color: "#4f83cc",
-        desc: "Construimos y cuidamos las herramientas digitales del club: la web, los formularios y todo lo que funciona detrás.",
-        href: "areas/ti.html", photo: "ti", icon: "gear" },
-      { id: "media", quip: "«Una toma más y ya». (Fueron 40 tomas más.)", num: "Área 03", name: "Media Audiovisual", color: "#f0502f",
-        desc: "Contamos lo que encontramos en foto y video: piezas, reels y cobertura de cada actividad del club.",
-        href: "areas/media-audiovisual.html", photo: "media-audiovisual", icon: "camera" },
-      { id: "arte", quip: "Ctrl + Z: nuestro mejor amigo y terapeuta.", num: "Área 04", name: "Arte Digital", color: "#ff1f8e",
-        desc: "Lettering, ilustración y diseño: le damos forma visual a la identidad y a las ideas del club.",
-        href: "areas/arte-digital.html", photo: "arte-digital", icon: "pen" },
-      { id: "rrhh", quip: "Prometemos que las dinámicas de integración no dan tanta vergüenza. (Casi.)", num: "Área 05", name: "Recursos Humanos", color: "#ffb3c7",
-        desc: "Cuidamos a la comunidad: bienvenida, integración y que cada persona encuentre su lugar en el club.",
-        href: "areas/recursos-humanos.html", photo: "recursos-humanos", icon: "people" }
-    ];
+    var AREAS = JSON.parse(document.getElementById("areas-data").textContent);   // sale de tools/pages.py
 
     var section = document.getElementById("areas");
     var tabsBox = section.querySelector(".area-tabs");
