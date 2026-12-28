@@ -106,8 +106,7 @@ AREAS = [
 BY_SLUG = {a["slug"]: a for a in AREAS}
 
 
-ART_SIZE = {"ojo": (455, 370), "binoculares": (300, 350), "bombilla": (265, 430), "perfil-persona": (345, 490),
-            "estallido": (205, 200), "persona-cap": (290, 325), "grupo-estudiantes": (455, 410)}
+ART_SIZE = {"binoculares": (249, 290), "bombilla": (179, 290), "estallido": (205, 200), "grupo-estudiantes": (322, 290), "ojo": (357, 290), "perfil-persona": (204, 290), "persona-cap": (259, 290)}
 
 
 def area_page(a):
@@ -174,7 +173,7 @@ def area_page(a):
 from projects_data import PROJECTS, FILTERS  # noqa: E402
 
 
-def cover(root, p, extra="", load='loading="lazy"', sizes="(min-width: 1000px) 30vw, (min-width: 700px) 45vw, 92vw"):
+def cover(root, p, extra="", load='loading="lazy"', sizes="(min-width: 1000px) min(28vw, 398px), (min-width: 700px) 45vw, 92vw"):
     """load: atributo de carga. Las portadas visibles al entrar no deben ser lazy (LCP)."""
     cls, imgs = p["cover"]
     if cls == "cover-photo":
@@ -192,7 +191,7 @@ def projects_page():
     cards = []
     for i, p in enumerate(PROJECTS):
         # la primera fila (3 tarjetas) se ve sin hacer scroll
-        load = 'loading="eager"' if i < 3 else 'loading="lazy"'
+        load = 'fetchpriority="high"' if i == 0 else 'loading="eager"' if i < 3 else 'loading="lazy"'
         cards.append(f'''          <article class="project-card" data-cat="{p["cat"]}">
             <a class="project-cover-link" href="proyectos/{p["slug"]}.html" tabindex="-1" aria-hidden="true">{cover(root, p, load=load)}</a>
             <span class="chip-label">{p["n"]} / {e(p["cat_label"])}</span>
@@ -309,28 +308,31 @@ def publications_page():
         for h, t in [("publicaciones", "Publicaciones"), ("noticias", "Noticias"), ("logros", "Logros"),
                      ("desafios", "Desafíos"), ("actividades", "Actividades")])
     polas = "\n".join(
-        f'          <li style="--r:{r}deg">{img("eventos", n, sizes="(min-width: 900px) 12rem, 30vw")}</li>'
+        f'          <li style="--r:{r}deg">{img("eventos", n, sizes="(min-width: 900px) 10rem, 30vw")}</li>'
         for n, r in [("portada", -4), ("evento-1", 3), ("evento-2", -2), ("evento-3", 4), ("evento-4", -3), ("evento-5", 2)])
 
     def title(ic, text, tid):
         return f'<h2 id="{tid}" class="section-title pub-title">{icon(root, ic, "icon pub-ico")}{text}</h2>'
 
+    # ancho real de las tarjetas según haya 3 o 4 columnas
+    GRID_3 = "(min-width: 1000px) min(28vw, 398px), (min-width: 560px) 45vw, 92vw"
+    GRID_4 = "(min-width: 1000px) min(21vw, 300px), (min-width: 560px) 45vw, 92vw"
     link = lambda url, text: f'\n              <a class="card-link" href="{url}" target="_blank" rel="noopener">{text} <span aria-hidden="true">↗</span></a>' if url else ""
-    card = lambda path, alt, chip, t, d, url="", txt="Ver la publicación", cls="": f'''            <article class="pub-card{cls}">
-              <div class="pub-img"><img src="assets/img/club/publicaciones/{path}.webp" alt="{e(alt)}" sizes="(min-width: 1000px) 30vw, (min-width: 560px) 45vw, 92vw" loading="lazy" width="1080" height="1350"></div>
+    card = lambda path, alt, chip, t, d, url="", txt="Ver la publicación", cls="", wide=GRID_3: f'''            <article class="pub-card{cls}">
+              <div class="pub-img"><img src="assets/img/club/{path if "/" in path else "publicaciones/" + path}.webp" alt="{e(alt)}" sizes="{wide}" loading="lazy" width="1080" height="1350"></div>
               <span class="chip-label">{chip}</span>
               <h3>{e(t)}</h3>
               <p>{e(d)}</p>{link(url, txt)}
             </article>'''
     more = "\n".join(card(*c) for c in [
-        ("navidad-mueve", "Portada del carrusel: La Navidad mueve más que regalos", "Publicación", "La Navidad mueve más que regalos", "S/17 mil millones en juego: qué se compra, cómo se paga y qué hacen las marcas estas fiestas.", "proyectos/navidad-mueve-mas-que-regalos.html", "Ver proyecto"),
+        ("navidad-mueve/portada", "Portada del carrusel: La Navidad mueve más que regalos", "Publicación", "La Navidad mueve más que regalos", "S/17 mil millones en juego: qué se compra, cómo se paga y qué hacen las marcas estas fiestas.", "proyectos/navidad-mueve-mas-que-regalos.html", "Ver proyecto"),
         ("campanias-navidad", "Video del club sobre las campañas navideñas", "Publicación", "Campañas navideñas: sentirse reales", "¿Qué llama más la atención: una pieza hecha con IA o una historia con alma humana detrás? Lo revisamos en video.", "https://www.instagram.com/reel/DhWzpQ9x97s/", "Ver el video"),
         ("dia-del-marketing", "Integrantes del club junto a las letras TH", "Publicación", "Día Internacional del Marketing", "El 4 de noviembre, en el Aula Magna del Campus I, conectamos con referentes de AlaCena, BCP y Wigo Motors. Lo resumimos con una casa llena y ponentes de la industria."),
         ("dia-del-publicista", "Mesa de trabajo con bocetos y notas", "Publicación", "Feliz Día del Publicista", "Celebramos a quienes convierten insights en ideas memorables y a quienes se forman en Comunicaciones y Marketing en USIL."),
         ("congreso", "Pasillo del Congreso Internacional Científico de Marketing", "Publicación", "I Congreso Internacional Científico de Marketing", "El 17 de septiembre participamos junto a estudiantes y especialistas de Perú y Colombia. Se habló de transformación digital, innovación y comportamiento del consumidor; algunos de nosotros apoyamos como staff.")])
 
     news = "\n".join(f'''          <article class="pub-card pub-card-dark">
-            <div class="pub-img">{img(f, n, alt)}</div>
+            <div class="pub-img">{img(f, n, alt, GRID_4)}</div>
             <span class="chip-label">Noticia</span>
             <h3>{e(t)}</h3>
             <p>{e(d)}</p>
@@ -338,7 +340,7 @@ def publications_page():
         ("areas", "bienvenida", "Bienvenida a los nuevos Hunters", "Bienvenidos, Hunters", "Dimos la bienvenida al equipo con nuestra primera reunión de integración: las cinco áreas se reunieron para conocerse, compartir visiones y empezar a colaborar en las iniciativas del semestre."),
         ("areas", "arte-digital", "Equipo de Arte Digital", "Cada área ya tiene su equipo", "Presentamos a las coordinaciones y direcciones de Investigación e Insights, T.I., Media Audiovisual, Arte Digital y Recursos Humanos.")]) 
 
-    logros = "\n".join(card(*c) for c in [
+    logros = "\n".join(card(*c, wide=GRID_4) for c in [
         ("communica-award", COMMUNICA_ALT, "Logro", "Mejor Campaña Publicitaria en los Communica Awards", "Solyamile Ramos y su equipo llevaron «Valientes ante lo que venga», para Mibanco, hasta el reconocimiento máximo en Emprendimiento y Gestión de Cuentas."),
         ("azure-sql", AZURE_ALT, "Logro", "3.er lugar en el Microsoft Azure SQL Challenge", "Fátima Ramón, Directora de T.I., e Ismael Ponce, Coordinador de T.I., subieron al podio de «Operación: Última Navidad», en las oficinas de Microsoft Perú."),
         ("inpulsa", "Ganadores del primer desafío InPulsa+ con sus placas", "Logro", "Ganadores del primer desafío InPulsa+", "Mario, Valeria y Almendra fueron reconocidos como ganadores del primer desafío de InPULSA+, con estrategias de comunicación para Aliados de tu Bolsillo (Interseguro)."),
