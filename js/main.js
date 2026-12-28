@@ -53,7 +53,9 @@
     if (e.target.closest("a")) setMenu(false);
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") setMenu(false);
+    if (e.key !== "Escape" || toggle.getAttribute("aria-expanded") !== "true") return;
+    setMenu(false);
+    toggle.focus();   // el foco no se queda en un enlace oculto
   });
 
   /* ---------- Enlace activo según la sección visible ---------- */
